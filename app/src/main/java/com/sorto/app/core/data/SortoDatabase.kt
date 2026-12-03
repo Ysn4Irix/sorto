@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -11,6 +12,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.sorto.app.core.model.MediaCategory
 import com.sorto.app.core.model.OperationBatchSummary
 import com.sorto.app.core.model.ScanEntry
@@ -18,7 +21,10 @@ import com.sorto.app.core.model.StagedTrashItem
 import com.sorto.app.core.model.WhatsAppAccount
 import kotlinx.coroutines.flow.Flow
 
-@Entity(tableName = "scan_entries")
+@Entity(
+    tableName = "scan_entries",
+    indices = [Index(value = ["lastModifiedMillis"])],
+)
 data class ScanEntryEntity(
     @PrimaryKey val id: String,
     val accountName: String,
@@ -46,7 +52,10 @@ data class OperationBatchEntity(
     val isUndone: Boolean,
 )
 
-@Entity(tableName = "operation_items")
+@Entity(
+    tableName = "operation_items",
+    indices = [Index(value = ["batchId"])],
+)
 data class OperationItemEntity(
     @PrimaryKey val id: String,
     val batchId: String,
@@ -92,6 +101,12 @@ interface ScanEntryDao {
 
     @Query("DELETE FROM scan_entries WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
+
+    @Transaction
+    suspend fun deleteByIdsBatched(ids: List<String>) {
+        if (ids.isEmpty()) return
+        ids.chunked(500).forEach { chunk -> deleteByIds(chunk) }
+    }
 }
 
 @Dao
@@ -132,6 +147,15 @@ interface TrashDao {
     @Query("DELETE FROM staged_trash WHERE id = :id")
     suspend fun deleteById(id: String)
 
+    @Query("DELETE FROM staged_trash WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<String>)
+
+    @Transaction
+    suspend fun deleteByIdsBatched(ids: List<String>) {
+        if (ids.isEmpty()) return
+        ids.chunked(500).forEach { chunk -> deleteByIds(chunk) }
+    }
+
     @Query("DELETE FROM staged_trash")
     suspend fun clearAll()
 }
@@ -143,7 +167,7 @@ interface TrashDao {
         OperationItemEntity::class,
         TrashItemEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class SortoDatabase : RoomDatabase() {
@@ -152,12 +176,25 @@ abstract class SortoDatabase : RoomDatabase() {
     abstract fun trashDao(): TrashDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_scan_entries_lastModifiedMillis` ON `scan_entries` (`lastModifiedMillis`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_operation_items_batchId` ON `operation_items` (`batchId`)"
+                )
+            }
+        }
+
         fun build(context: Context): SortoDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 SortoDatabase::class.java,
                 "sorto.db",
-            ).build()
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
         }
     }
 }

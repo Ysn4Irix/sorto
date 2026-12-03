@@ -55,65 +55,67 @@ class OperationExecutor(
         var failedCount = 0
         val now = System.currentTimeMillis()
 
-        for (item in plan.items) {
-            val outcome = runCatching {
-                when (item.action) {
-                    PlannedAction.MOVE -> storageEngine.moveOrCopyEntry(
-                        entry = item.entry,
-                        destinationRootFolder = config.destinationFolderName,
-                        targetRelativeDir = item.targetRelativeDir,
-                        targetFileName = item.targetFileName,
-                        copyOnly = false,
-                        safDestinationTreeUri = config.safDestinationTreeUri,
-                    )
-                    PlannedAction.COPY_STATUS -> storageEngine.moveOrCopyEntry(
-                        entry = item.entry,
-                        destinationRootFolder = config.destinationFolderName,
-                        targetRelativeDir = item.targetRelativeDir,
-                        targetFileName = item.targetFileName,
-                        copyOnly = true,
-                        safDestinationTreeUri = config.safDestinationTreeUri,
-                    )
-                    PlannedAction.STAGE_TRASH -> storageEngine.stageToTrash(
-                        entry = item.entry,
-                        trashRootFolderName = config.destinationFolderName,
+        storageEngine.withBatchCache {
+            for (item in plan.items) {
+                val outcome = runCatching {
+                    when (item.action) {
+                        PlannedAction.MOVE -> storageEngine.moveOrCopyEntry(
+                            entry = item.entry,
+                            destinationRootFolder = config.destinationFolderName,
+                            targetRelativeDir = item.targetRelativeDir,
+                            targetFileName = item.targetFileName,
+                            copyOnly = false,
+                            safDestinationTreeUri = config.safDestinationTreeUri,
+                        )
+                        PlannedAction.COPY_STATUS -> storageEngine.moveOrCopyEntry(
+                            entry = item.entry,
+                            destinationRootFolder = config.destinationFolderName,
+                            targetRelativeDir = item.targetRelativeDir,
+                            targetFileName = item.targetFileName,
+                            copyOnly = true,
+                            safDestinationTreeUri = config.safDestinationTreeUri,
+                        )
+                        PlannedAction.STAGE_TRASH -> storageEngine.stageToTrash(
+                            entry = item.entry,
+                            trashRootFolderName = config.destinationFolderName,
+                        )
+                    }
+                }.getOrNull()
+
+                if (outcome == null) {
+                    failedCount++
+                    continue
+                }
+
+                movedBytes += outcome.verifiedBytes
+                val isDestSaf = outcome.destRef.startsWith("content://")
+                journalItems += OperationItemEntity(
+                    id = UUID.randomUUID().toString(),
+                    batchId = batchId,
+                    sourceRef = outcome.sourceRef,
+                    destRef = outcome.destRef,
+                    isSafOrigin = item.entry.isSafUri,
+                    isSafDest = isDestSaf,
+                    originalName = item.entry.name,
+                    sizeBytes = outcome.verifiedBytes,
+                    actionType = item.action.name,
+                )
+
+                if (item.action == PlannedAction.STAGE_TRASH) {
+                    trashEntities += TrashItemEntity(
+                        id = UUID.randomUUID().toString(),
+                        originalSourceRef = outcome.sourceRef,
+                        isSafOrigin = item.entry.isSafUri,
+                        trashFilePath = outcome.destRef,
+                        displayName = outcome.finalFileName,
+                        sizeBytes = outcome.verifiedBytes,
+                        trashedAtMillis = now,
                     )
                 }
-            }.getOrNull()
 
-            if (outcome == null) {
-                failedCount++
-                continue
-            }
-
-            movedBytes += outcome.verifiedBytes
-            val isDestSaf = outcome.destRef.startsWith("content://")
-            journalItems += OperationItemEntity(
-                id = UUID.randomUUID().toString(),
-                batchId = batchId,
-                sourceRef = outcome.sourceRef,
-                destRef = outcome.destRef,
-                isSafOrigin = item.entry.isSafUri,
-                isSafDest = isDestSaf,
-                originalName = item.entry.name,
-                sizeBytes = outcome.verifiedBytes,
-                actionType = item.action.name,
-            )
-
-            if (item.action == PlannedAction.STAGE_TRASH) {
-                trashEntities += TrashItemEntity(
-                    id = UUID.randomUUID().toString(),
-                    originalSourceRef = outcome.sourceRef,
-                    isSafOrigin = item.entry.isSafUri,
-                    trashFilePath = outcome.destRef,
-                    displayName = outcome.finalFileName,
-                    sizeBytes = outcome.verifiedBytes,
-                    trashedAtMillis = now,
-                )
-            }
-
-            if (item.action != PlannedAction.COPY_STATUS) {
-                removedScanIds += item.entry.id
+                if (item.action != PlannedAction.COPY_STATUS) {
+                    removedScanIds += item.entry.id
+                }
             }
         }
 
@@ -134,7 +136,7 @@ class OperationExecutor(
             trashDao.insertTrash(trashEntities)
         }
         if (removedScanIds.isNotEmpty()) {
-            scanEntryDao.deleteByIds(removedScanIds)
+            scanEntryDao.deleteByIdsBatched(removedScanIds)
         }
 
         ExecutionSummary(
@@ -168,6 +170,13 @@ class OperationExecutor(
         val items = journalDao.getItemsForBatch(batchId)
         if (items.isEmpty()) return@withContext 0
 
+        val trashIdByPath = if (items.any { it.actionType == PlannedAction.STAGE_TRASH.name }) {
+            trashDao.getAllTrash().associate { it.trashFilePath to it.id }
+        } else {
+            emptyMap()
+        }
+
+        val restoredTrashIds = ArrayList<String>()
         var restored = 0
         for (item in items) {
             val ok = when (item.actionType) {
@@ -184,10 +193,12 @@ class OperationExecutor(
             if (ok) {
                 restored++
                 if (item.actionType == PlannedAction.STAGE_TRASH.name) {
-                    val matchingTrash = trashDao.getAllTrash().firstOrNull { it.trashFilePath == item.destRef }
-                    if (matchingTrash != null) trashDao.deleteById(matchingTrash.id)
+                    trashIdByPath[item.destRef]?.let { restoredTrashIds += it }
                 }
             }
+        }
+        if (restoredTrashIds.isNotEmpty()) {
+            trashDao.deleteByIdsBatched(restoredTrashIds)
         }
         if (restored > 0) {
             journalDao.setBatchUndone(batchId, undone = true)
@@ -197,13 +208,15 @@ class OperationExecutor(
 
     suspend fun emptyTrash(): Int = withContext(Dispatchers.IO) {
         val items = trashDao.getAllTrash()
-        var deleted = 0
+        val deletedIds = ArrayList<String>(items.size)
         for (item in items) {
             if (storageEngine.deletePermanently(item.trashFilePath, isSafUri = false)) {
-                trashDao.deleteById(item.id)
-                deleted++
+                deletedIds += item.id
             }
         }
-        deleted
+        if (deletedIds.isNotEmpty()) {
+            trashDao.deleteByIdsBatched(deletedIds)
+        }
+        deletedIds.size
     }
 }

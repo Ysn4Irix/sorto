@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,20 +110,66 @@ fun OverviewScreen(
     }
 
     val entries = uiState.entries
-    val imageEntries = entries.filter {
-        it.category == MediaCategory.IMAGES || it.category == MediaCategory.ANIMATED_GIFS
-    }
-    val voiceEntries = entries.filter {
-        it.category == MediaCategory.VOICE_NOTES || it.category == MediaCategory.AUDIO
-    }
-    val remainingCategories = listOf(
-        MediaCategory.VIDEO,
-        MediaCategory.DOCUMENTS,
-        MediaCategory.STICKERS,
-        MediaCategory.STATUSES,
-    ).mapNotNull { cat ->
-        val matching = entries.filter { it.category == cat }
-        if (matching.isEmpty()) null else cat to matching
+    val summary = remember(entries) {
+        val previewImages = ArrayList<ScanEntry>(4)
+        var imageCount = 0
+        var imageBytes = 0L
+        var voiceCount = 0
+        var voiceBytes = 0L
+        var videoCount = 0
+        var videoBytes = 0L
+        var docCount = 0
+        var docBytes = 0L
+        var stickerCount = 0
+        var stickerBytes = 0L
+        var statusCount = 0
+        var statusBytes = 0L
+
+        for (entry in entries) {
+            when (entry.category) {
+                MediaCategory.IMAGES, MediaCategory.ANIMATED_GIFS -> {
+                    imageCount++
+                    imageBytes += entry.sizeBytes
+                    if (previewImages.size < 4) previewImages += entry
+                }
+                MediaCategory.VOICE_NOTES, MediaCategory.AUDIO -> {
+                    voiceCount++
+                    voiceBytes += entry.sizeBytes
+                }
+                MediaCategory.VIDEO -> {
+                    videoCount++
+                    videoBytes += entry.sizeBytes
+                }
+                MediaCategory.DOCUMENTS -> {
+                    docCount++
+                    docBytes += entry.sizeBytes
+                }
+                MediaCategory.STICKERS -> {
+                    stickerCount++
+                    stickerBytes += entry.sizeBytes
+                }
+                MediaCategory.STATUSES -> {
+                    statusCount++
+                    statusBytes += entry.sizeBytes
+                }
+                MediaCategory.OTHER -> Unit
+            }
+        }
+
+        val remaining = buildList {
+            if (videoCount > 0) add(OverviewCategoryStat(MediaCategory.VIDEO, videoCount, videoBytes))
+            if (docCount > 0) add(OverviewCategoryStat(MediaCategory.DOCUMENTS, docCount, docBytes))
+            if (stickerCount > 0) add(OverviewCategoryStat(MediaCategory.STICKERS, stickerCount, stickerBytes))
+            if (statusCount > 0) add(OverviewCategoryStat(MediaCategory.STATUSES, statusCount, statusBytes))
+        }
+        OverviewSummary(
+            imagePreview = previewImages,
+            imageCount = imageCount,
+            imageBytes = imageBytes,
+            voiceCount = voiceCount,
+            voiceBytes = voiceBytes,
+            remainingCategories = remaining,
+        )
     }
 
     val queuedRatio = if (entries.isEmpty()) {
@@ -251,7 +298,7 @@ fun OverviewScreen(
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
                         PhotoCollage2x2(
-                            entries = imageEntries.take(4),
+                            entries = summary.imagePreview,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(126.dp),
@@ -264,8 +311,8 @@ fun OverviewScreen(
                             Text(
                                 text = stringResource(
                                     R.string.overview_images_meta,
-                                    formatBytes(imageEntries.sumOf { it.sizeBytes }),
-                                    imageEntries.size,
+                                    formatBytes(summary.imageBytes),
+                                    summary.imageCount,
                                 ),
                                 style = MonoStatTextStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -362,7 +409,7 @@ fun OverviewScreen(
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Text(
-                                    text = "${voiceEntries.size}",
+                                    text = "${summary.voiceCount}",
                                     style = MonoStatTextStyle,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
@@ -376,7 +423,7 @@ fun OverviewScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = formatBytes(voiceEntries.sumOf { it.sizeBytes }),
+                                    text = formatBytes(summary.voiceBytes),
                                     style = MonoStatTextStyle,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
@@ -388,10 +435,10 @@ fun OverviewScreen(
         }
 
         items(
-            items = remainingCategories,
-            key = { (cat, _) -> cat.name },
-        ) { (category, list) ->
-            val targetFilter = when (category) {
+            items = summary.remainingCategories,
+            key = { stat -> stat.category.name },
+        ) { stat ->
+            val targetFilter = when (stat.category) {
                 MediaCategory.VIDEO -> CategoryFilter.VIDEO
                 MediaCategory.DOCUMENTS -> CategoryFilter.DOCUMENTS
                 else -> CategoryFilter.ALL
@@ -423,7 +470,7 @@ fun OverviewScreen(
                             shape = RoundedCornerShape(SortoRadii.Md),
                         ) {
                             Icon(
-                                painter = painterResource(categoryIconRes(category)),
+                                painter = painterResource(categoryIconRes(stat.category)),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier
@@ -433,18 +480,18 @@ fun OverviewScreen(
                         }
                         Column {
                             Text(
-                                text = stringResource(categoryLabelRes(category)),
+                                text = stringResource(categoryLabelRes(stat.category)),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
-                                text = pluralStringResource(R.plurals.overview_category_items, list.size, list.size),
+                                text = pluralStringResource(R.plurals.overview_category_items, stat.count, stat.count),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     Text(
-                        text = formatBytes(list.sumOf { it.sizeBytes }),
+                        text = formatBytes(stat.totalBytes),
                         style = MonoStatTextStyle,
                     )
                 }
@@ -503,3 +550,18 @@ private fun PhotoCollage2x2(
         }
     }
 }
+
+private data class OverviewCategoryStat(
+    val category: MediaCategory,
+    val count: Int,
+    val totalBytes: Long,
+)
+
+private data class OverviewSummary(
+    val imagePreview: List<ScanEntry>,
+    val imageCount: Int,
+    val imageBytes: Long,
+    val voiceCount: Int,
+    val voiceBytes: Long,
+    val remainingCategories: List<OverviewCategoryStat>,
+)

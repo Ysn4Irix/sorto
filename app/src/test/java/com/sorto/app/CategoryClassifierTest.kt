@@ -72,4 +72,18 @@ class CategoryClassifierTest {
         assertTrue(CategoryClassifier.shouldSkipFile("upload.tmp"))
         assertFalse(CategoryClassifier.shouldSkipFile("IMG-20261110-WA0001.jpg"))
     }
+
+    @Test
+    fun `handles trailing slashes nested precedence and extensionless files`() {
+        val statusSent = CategoryClassifier.classify(
+            WhatsAppAccount.STANDARD,
+            "Media/WhatsApp Images/Sent/.Statuses/",
+        )
+        assertEquals(MediaCategory.STATUSES, statusSent.category)
+        assertTrue(statusSent.isSent)
+
+        val noExt = CategoryClassifier.classify(WhatsAppAccount.STANDARD, "Misc/README")
+        assertEquals(MediaCategory.OTHER, noExt.category)
+        assertFalse(noExt.isSent)
+    }
 }

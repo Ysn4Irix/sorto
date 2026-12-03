@@ -8,6 +8,7 @@ import com.sorto.app.core.model.PlannedMove
 import com.sorto.app.core.model.ScanEntry
 import com.sorto.app.core.model.WhatsAppAccount
 import java.time.Instant
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -16,13 +17,53 @@ object RuleEngine {
 
     private val monthFormatter = DateTimeFormatter.ofPattern("yyyy-MM", Locale.US)
 
+    private class MonthLabelCache(private val zoneId: ZoneId) {
+        private data class MonthWindow(
+            val startMillis: Long,
+            val endExclusiveMillis: Long,
+            val label: String,
+        )
+
+        private val windows = ArrayList<MonthWindow>(24)
+        private var lastWindow: MonthWindow? = null
+
+        fun labelFor(epochMillis: Long): String {
+            lastWindow?.let { window ->
+                if (epochMillis >= window.startMillis && epochMillis < window.endExclusiveMillis) {
+                    return window.label
+                }
+            }
+            for (i in windows.indices) {
+                val window = windows[i]
+                if (epochMillis >= window.startMillis && epochMillis < window.endExclusiveMillis) {
+                    lastWindow = window
+                    return window.label
+                }
+            }
+
+            val zoned = Instant.ofEpochMilli(epochMillis).atZone(zoneId)
+            val label = zoned.format(monthFormatter)
+            val yearMonth = YearMonth.from(zoned)
+            val start = yearMonth.atDay(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+            val end = yearMonth.plusMonths(1).atDay(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+            if (epochMillis >= start && epochMillis < end) {
+                val window = MonthWindow(start, end, label)
+                windows += window
+                lastWindow = window
+            }
+            return label
+        }
+    }
+
     fun buildPlan(
         entries: List<ScanEntry>,
         config: OrganizationRuleConfig,
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): MovePlan {
-        val reservedTargetPaths = HashSet<String>()
+        val reservedNamesByDir = HashMap<String, HashSet<String>>()
         val planned = ArrayList<PlannedMove>(entries.size)
+        val monthCache = if (config.groupByMonth) MonthLabelCache(zoneId) else null
+        val fallbackMillis = System.currentTimeMillis()
 
         for (entry in entries) {
             if (entry.category == MediaCategory.STATUSES && !config.archiveStatuses) {
@@ -50,8 +91,9 @@ object RuleEngine {
                 PlannedAction.MOVE
             }
 
-            val targetDir = buildTargetDirectory(entry, config, zoneId)
-            val targetName = deduplicateNameInPlan(targetDir, entry.name, reservedTargetPaths)
+            val targetDir = buildTargetDirectory(entry, config, zoneId, monthCache, fallbackMillis)
+            val reservedInDir = reservedNamesByDir.getOrPut(targetDir.lowercase(Locale.ROOT)) { HashSet() }
+            val targetName = deduplicateNameInDir(entry.name, reservedInDir)
             planned += PlannedMove(
                 id = "plan:${entry.id}",
                 entry = entry,
@@ -68,6 +110,14 @@ object RuleEngine {
         entry: ScanEntry,
         config: OrganizationRuleConfig,
         zoneId: ZoneId = ZoneId.systemDefault(),
+    ): String = buildTargetDirectory(entry, config, zoneId, monthCache = null, fallbackMillis = System.currentTimeMillis())
+
+    private fun buildTargetDirectory(
+        entry: ScanEntry,
+        config: OrganizationRuleConfig,
+        zoneId: ZoneId,
+        monthCache: MonthLabelCache?,
+        fallbackMillis: Long,
     ): String {
         val parts = ArrayList<String>(4)
         if (entry.account == WhatsAppAccount.BUSINESS) {
@@ -78,20 +128,19 @@ object RuleEngine {
             parts += "Sent"
         }
         if (config.groupByMonth) {
-            val epoch = if (entry.lastModifiedMillis > 0L) entry.lastModifiedMillis else System.currentTimeMillis()
-            val monthFolder = Instant.ofEpochMilli(epoch).atZone(zoneId).format(monthFormatter)
+            val epoch = if (entry.lastModifiedMillis > 0L) entry.lastModifiedMillis else fallbackMillis
+            val monthFolder = monthCache?.labelFor(epoch)
+                ?: Instant.ofEpochMilli(epoch).atZone(zoneId).format(monthFormatter)
             parts += monthFolder
         }
         return parts.joinToString("/")
     }
 
-    private fun deduplicateNameInPlan(
-        targetDir: String,
+    private fun deduplicateNameInDir(
         desiredName: String,
-        reserved: MutableSet<String>,
+        reservedInDir: MutableSet<String>,
     ): String {
-        val initialKey = "$targetDir/$desiredName".lowercase(Locale.ROOT)
-        if (reserved.add(initialKey)) return desiredName
+        if (reservedInDir.add(desiredName.lowercase(Locale.ROOT))) return desiredName
 
         val dotIndex = desiredName.lastIndexOf('.')
         val base = if (dotIndex > 0) desiredName.substring(0, dotIndex) else desiredName
@@ -99,8 +148,7 @@ object RuleEngine {
         var index = 1
         while (true) {
             val candidate = "$base ($index)$ext"
-            val key = "$targetDir/$candidate".lowercase(Locale.ROOT)
-            if (reserved.add(key)) return candidate
+            if (reservedInDir.add(candidate.lowercase(Locale.ROOT))) return candidate
             index++
         }
     }

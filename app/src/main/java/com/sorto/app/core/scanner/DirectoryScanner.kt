@@ -9,9 +9,17 @@ import com.sorto.app.core.storage.StorageEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+enum class ScanStage {
+    SCANNING_FILES,
+    CHECKING_DUPLICATES,
+    SAVING_INDEX,
+}
+
 data class ScanProgress(
     val visitedCount: Int,
     val currentFolder: String,
+    val stage: ScanStage = ScanStage.SCANNING_FILES,
+    val totalCount: Int = 0,
 )
 
 data class ScanSnapshot(
@@ -32,18 +40,50 @@ class DirectoryScanner(
         onProgress: suspend (ScanProgress) -> Unit = {},
     ): ScanSnapshot {
         val rawEntries = storageEngine.scanEntries { count, folder ->
-            onProgress(ScanProgress(visitedCount = count, currentFolder = folder))
+            onProgress(
+                ScanProgress(
+                    visitedCount = count,
+                    currentFolder = folder,
+                    stage = ScanStage.SCANNING_FILES,
+                )
+            )
         }
 
         val analyzed = if (detectDuplicates && rawEntries.isNotEmpty()) {
-            onProgress(ScanProgress(rawEntries.size, "Checking duplicates"))
-            DuplicateHasher.analyze(rawEntries) { entry ->
-                storageEngine.openInputStream(entry)
-            }
+            onProgress(
+                ScanProgress(
+                    visitedCount = 0,
+                    currentFolder = "",
+                    stage = ScanStage.CHECKING_DUPLICATES,
+                    totalCount = rawEntries.size,
+                )
+            )
+            DuplicateHasher.analyze(
+                entries = rawEntries,
+                onProgress = { processed, total ->
+                    onProgress(
+                        ScanProgress(
+                            visitedCount = processed,
+                            currentFolder = "",
+                            stage = ScanStage.CHECKING_DUPLICATES,
+                            totalCount = total,
+                        )
+                    )
+                },
+                openStream = { entry -> storageEngine.openInputStream(entry) },
+            )
         } else {
             DuplicateAnalysisResult(rawEntries, emptyList())
         }
 
+        onProgress(
+            ScanProgress(
+                visitedCount = analyzed.entries.size,
+                currentFolder = "",
+                stage = ScanStage.SAVING_INDEX,
+                totalCount = analyzed.entries.size,
+            )
+        )
         scanEntryDao.replaceAll(analyzed.entries.map { it.toEntity() })
         return ScanSnapshot(
             entries = analyzed.entries,

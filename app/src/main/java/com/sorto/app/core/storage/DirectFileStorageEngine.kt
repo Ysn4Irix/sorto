@@ -37,6 +37,7 @@ class DirectFileStorageEngine(
 
         val results = ArrayList<ScanEntry>(256)
         var visited = 0
+        var lastFolder = ""
 
         for (root in roots) {
             val baseLength = root.directory.absolutePath.length
@@ -73,11 +74,12 @@ class DirectFileStorageEngine(
                     )
                     visited++
                     if (visited % 40 == 0) {
-                        onItemVisited(visited, file.parentFile?.name.orEmpty())
+                        lastFolder = file.parentFile?.name.orEmpty()
+                        onItemVisited(visited, lastFolder)
                     }
                 }
         }
-        onItemVisited(visited, "Scan complete")
+        onItemVisited(visited, lastFolder)
         results
     }
 

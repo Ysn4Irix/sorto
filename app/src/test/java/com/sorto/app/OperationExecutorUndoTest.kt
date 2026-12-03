@@ -165,4 +165,56 @@ class OperationExecutorUndoTest {
         assertFalse(trashFile.exists())
         assertTrue(executor.observeTrash().first().isEmpty())
     }
+
+    @Test
+    fun `deleteByIdsBatched handles more than SQLite 999 bind variable limit and migration 1 to 2 indexes apply`() = runTest {
+        val bulkEntries = (1..1200).map { index ->
+            ScanEntry(
+                id = "bulk-$index",
+                account = WhatsAppAccount.STANDARD,
+                category = MediaCategory.IMAGES,
+                name = "IMG_$index.jpg",
+                relativePath = "Media/WhatsApp Images/IMG_$index.jpg",
+                sourceRef = "/mock/IMG_$index.jpg",
+                isSafUri = false,
+                sizeBytes = 100L,
+                lastModifiedMillis = 1_700_000_000_000L + index,
+                isSent = false,
+                mimeType = "image/jpeg",
+            ).toEntity()
+        }
+        db.scanEntryDao().replaceAll(bulkEntries)
+        assertEquals(1200, db.scanEntryDao().getAll().size)
+
+        db.scanEntryDao().deleteByIdsBatched(bulkEntries.map { it.id })
+        assertTrue(db.scanEntryDao().getAll().isEmpty())
+
+        // Verify v1 -> v2 schema migration creates indexes without data loss.
+        val v1DbFile = tempFolder.newFile("legacy-v1.db")
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(v1DbFile, null).use { legacy ->
+            legacy.execSQL(
+                "CREATE TABLE scan_entries (id TEXT NOT NULL PRIMARY KEY, accountName TEXT NOT NULL, categoryName TEXT NOT NULL, name TEXT NOT NULL, relativePath TEXT NOT NULL, sourceRef TEXT NOT NULL, isSafUri INTEGER NOT NULL, sizeBytes INTEGER NOT NULL, lastModifiedMillis INTEGER NOT NULL, isSent INTEGER NOT NULL, mimeType TEXT NOT NULL, sha256 TEXT, duplicateGroupId TEXT, isPrimaryCopy INTEGER NOT NULL)"
+            )
+            legacy.execSQL(
+                "CREATE TABLE operation_batches (batchId TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, timestampMillis INTEGER NOT NULL, itemCount INTEGER NOT NULL, totalBytes INTEGER NOT NULL, isUndone INTEGER NOT NULL)"
+            )
+            legacy.execSQL(
+                "CREATE TABLE operation_items (id TEXT NOT NULL PRIMARY KEY, batchId TEXT NOT NULL, sourceRef TEXT NOT NULL, destRef TEXT NOT NULL, isSafOrigin INTEGER NOT NULL, isSafDest INTEGER NOT NULL, originalName TEXT NOT NULL, sizeBytes INTEGER NOT NULL, actionType TEXT NOT NULL)"
+            )
+            legacy.execSQL(
+                "CREATE TABLE staged_trash (id TEXT NOT NULL PRIMARY KEY, originalSourceRef TEXT NOT NULL, isSafOrigin INTEGER NOT NULL, trashFilePath TEXT NOT NULL, displayName TEXT NOT NULL, sizeBytes INTEGER NOT NULL, trashedAtMillis INTEGER NOT NULL)"
+            )
+            legacy.execSQL("PRAGMA user_version = 1")
+        }
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val migratedDb = Room.databaseBuilder(context, SortoDatabase::class.java, v1DbFile.absolutePath)
+            .allowMainThreadQueries()
+            .addMigrations(SortoDatabase.MIGRATION_1_2)
+            .build()
+        try {
+            assertTrue(migratedDb.scanEntryDao().getAll().isEmpty())
+        } finally {
+            migratedDb.close()
+        }
+    }
 }

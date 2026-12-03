@@ -125,7 +125,17 @@ fun OrganizeScreen(
         )
     }
 
-    val filtered = uiState.filteredEntries
+    val filtered = remember(uiState.entries, uiState.activeAccountFilter, uiState.activeCategoryFilter) {
+        uiState.filteredEntries
+    }
+    val filteredPlanItems = remember(uiState.movePlan.items, filtered) {
+        if (filtered.isEmpty() || uiState.movePlan.items.isEmpty()) {
+            emptyList()
+        } else {
+            val allowedIds = filtered.mapTo(HashSet(filtered.size)) { it.id }
+            uiState.movePlan.items.filter { it.entry.id in allowedIds }
+        }
+    }
 
     Column(
         modifier = modifier
@@ -273,9 +283,6 @@ fun OrganizeScreen(
                 modifier = Modifier.weight(1f),
             )
         } else if (uiState.showDiffView) {
-            val filteredPlanItems = uiState.movePlan.items.filter { planItem ->
-                filtered.any { it.id == planItem.entry.id }
-            }
             DiffPreviewList(
                 items = filteredPlanItems,
                 selectedIds = uiState.selectedIds,

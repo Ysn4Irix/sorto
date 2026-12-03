@@ -32,6 +32,8 @@ interface StorageEngine {
 
     suspend fun openInputStream(entry: ScanEntry): InputStream
 
+    suspend fun <T> withBatchCache(block: suspend () -> T): T = block()
+
     suspend fun moveOrCopyEntry(
         entry: ScanEntry,
         destinationRootFolder: String,

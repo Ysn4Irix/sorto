@@ -84,6 +84,42 @@ class DuplicateHasherTest {
         assertNull(mapped.getValue("unique").duplicateGroupId)
     }
 
+    @Test
+    fun `hashes small identical-size files only once and reports progress`() = runTest {
+        val stickerA = ByteArray(4 * 1024) { 11 }
+        val stickerB = ByteArray(4 * 1024) { 11 }
+        val stickerOther = ByteArray(4 * 1024) { 22 }
+        val payloads = mapOf(
+            "s1" to stickerA,
+            "s2" to stickerB,
+            "s3" to stickerOther,
+        )
+        val openCounts = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
+        val progressEvents = mutableListOf<Pair<Int, Int>>()
+
+        val entries = listOf(
+            sampleEntry("s1", "Media/WhatsApp Stickers/a.webp", stickerA.size.toLong(), 1_000L, false),
+            sampleEntry("s2", "Media/WhatsApp Stickers/b.webp", stickerB.size.toLong(), 2_000L, true),
+            sampleEntry("s3", "Media/WhatsApp Stickers/c.webp", stickerOther.size.toLong(), 3_000L, false),
+        )
+
+        val result = DuplicateHasher.analyze(
+            entries = entries,
+            onProgress = { processed, total -> progressEvents += processed to total },
+        ) { entry ->
+            openCounts.getOrPut(entry.id) { java.util.concurrent.atomic.AtomicInteger(0) }.incrementAndGet()
+            ByteArrayInputStream(payloads.getValue(entry.id))
+        }
+
+        assertEquals(1, result.groups.size)
+        assertEquals(listOf("s2"), result.groups.single().duplicates.map { it.id })
+        assertEquals(1, openCounts.getValue("s1").get())
+        assertEquals(1, openCounts.getValue("s2").get())
+        assertEquals(1, openCounts.getValue("s3").get())
+        assertTrue(progressEvents.isNotEmpty())
+        assertEquals(3 to 3, progressEvents.last())
+    }
+
     private fun sampleEntry(
         id: String,
         relativePath: String,

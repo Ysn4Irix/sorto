@@ -37,22 +37,55 @@ object CategoryClassifier {
     }
 
     fun classify(account: WhatsAppAccount, relativePath: String): ClassificationResult {
-        val normalized = relativePath.replace('\\', '/')
-        val segments = normalized.split('/').filter { it.isNotBlank() }
-        val lowerSegments = segments.map { it.lowercase() }
-        val isSent = lowerSegments.any { it == "sent" }
-        val fileName = segments.lastOrNull().orEmpty().lowercase()
+        var end = relativePath.length
+        while (end > 0 && isPathSeparator(relativePath[end - 1])) {
+            end--
+        }
+
+        var isSent = false
+        var hasStatuses = false
+        var hasVoiceNotes = false
+        var hasAnimatedGifs = false
+        var hasStickers = false
+        var hasImages = false
+        var hasVideo = false
+        var hasDocuments = false
+        var hasAudio = false
+
+        var lastStart = 0
+        var lastEnd = 0
+        var index = 0
+        while (index < end) {
+            while (index < end && isPathSeparator(relativePath[index])) index++
+            if (index >= end) break
+            val segStart = index
+            while (index < end && !isPathSeparator(relativePath[index])) index++
+            val segEnd = index
+
+            lastStart = segStart
+            lastEnd = segEnd
+
+            if (!isSent && equalsIgnoreCase(relativePath, segStart, segEnd, "sent")) isSent = true
+            if (!hasStatuses && equalsIgnoreCase(relativePath, segStart, segEnd, ".statuses")) hasStatuses = true
+            if (!hasVoiceNotes && containsIgnoreCase(relativePath, segStart, segEnd, "voice notes")) hasVoiceNotes = true
+            if (!hasAnimatedGifs && containsIgnoreCase(relativePath, segStart, segEnd, "animated gifs")) hasAnimatedGifs = true
+            if (!hasStickers && containsIgnoreCase(relativePath, segStart, segEnd, "stickers")) hasStickers = true
+            if (!hasImages && containsIgnoreCase(relativePath, segStart, segEnd, "images")) hasImages = true
+            if (!hasVideo && containsIgnoreCase(relativePath, segStart, segEnd, "video")) hasVideo = true
+            if (!hasDocuments && containsIgnoreCase(relativePath, segStart, segEnd, "documents")) hasDocuments = true
+            if (!hasAudio && containsIgnoreCase(relativePath, segStart, segEnd, "audio")) hasAudio = true
+        }
 
         val category = when {
-            lowerSegments.any { it == ".statuses" } -> MediaCategory.STATUSES
-            lowerSegments.any { it.contains("voice notes") } -> MediaCategory.VOICE_NOTES
-            lowerSegments.any { it.contains("animated gifs") } -> MediaCategory.ANIMATED_GIFS
-            lowerSegments.any { it.contains("stickers") } -> MediaCategory.STICKERS
-            lowerSegments.any { it.contains("images") } -> MediaCategory.IMAGES
-            lowerSegments.any { it.contains("video") } -> MediaCategory.VIDEO
-            lowerSegments.any { it.contains("documents") } -> MediaCategory.DOCUMENTS
-            lowerSegments.any { it.contains("audio") } -> MediaCategory.AUDIO
-            else -> classifyByExtension(fileName)
+            hasStatuses -> MediaCategory.STATUSES
+            hasVoiceNotes -> MediaCategory.VOICE_NOTES
+            hasAnimatedGifs -> MediaCategory.ANIMATED_GIFS
+            hasStickers -> MediaCategory.STICKERS
+            hasImages -> MediaCategory.IMAGES
+            hasVideo -> MediaCategory.VIDEO
+            hasDocuments -> MediaCategory.DOCUMENTS
+            hasAudio -> MediaCategory.AUDIO
+            else -> classifyByExtension(relativePath, lastStart, lastEnd)
         }
 
         return ClassificationResult(
@@ -62,8 +95,32 @@ object CategoryClassifier {
         )
     }
 
-    private fun classifyByExtension(fileName: String): MediaCategory {
-        val ext = fileName.substringAfterLast('.', "")
+    private fun isPathSeparator(ch: Char): Boolean = ch == '/' || ch == '\\'
+
+    private fun equalsIgnoreCase(source: String, start: Int, end: Int, target: String): Boolean {
+        return end - start == target.length && source.regionMatches(start, target, 0, target.length, ignoreCase = true)
+    }
+
+    private fun containsIgnoreCase(source: String, start: Int, end: Int, needle: String): Boolean {
+        val limit = end - needle.length
+        for (offset in start..limit) {
+            if (source.regionMatches(offset, needle, 0, needle.length, ignoreCase = true)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun classifyByExtension(source: String, nameStart: Int, nameEnd: Int): MediaCategory {
+        var dotIndex = -1
+        for (i in (nameEnd - 1) downTo nameStart) {
+            if (source[i] == '.') {
+                dotIndex = i
+                break
+            }
+        }
+        if (dotIndex < nameStart) return MediaCategory.OTHER
+        val ext = source.substring(dotIndex + 1, nameEnd).lowercase()
         return when (ext) {
             "jpg", "jpeg", "png", "heic", "heif" -> MediaCategory.IMAGES
             "webp" -> MediaCategory.STICKERS

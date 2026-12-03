@@ -52,6 +52,8 @@
         <item quantity="other">%1$d files inspected</item>
     </plurals>
     <string name="state_scanning_starting">Starting scan</string>
+    <string name="state_scanning_duplicates">Checking duplicates (%1$d / %2$d)</string>
+    <string name="state_scanning_indexing">Updating local index</string>
     <string name="state_cancel_scan">Cancel Scan</string>
 
     <string name="state_empty_permission_title">No WhatsApp folder granted</string>

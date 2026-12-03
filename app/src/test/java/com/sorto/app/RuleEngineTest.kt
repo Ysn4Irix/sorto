@@ -66,6 +66,35 @@ class RuleEngineTest {
         assertEquals(listOf("photo.jpg", "photo (1).jpg"), plan.items.map { it.targetFileName })
     }
 
+    @Test
+    fun `cached month formatting preserves exact timezone boundaries across months`() {
+        val nyZone = java.time.ZoneId.of("America/New_York")
+        // 2026-12-01T04:30:00Z is 2026-11-30 23:30 EST; 05:30Z is 2026-12-01 00:30 EST.
+        val justBeforeNyMidnight = Instant.parse("2026-12-01T04:30:00Z").toEpochMilli()
+        val justAfterNyMidnight = Instant.parse("2026-12-01T05:30:00Z").toEpochMilli()
+
+        val entries = listOf(
+            entry("1", WhatsAppAccount.STANDARD, MediaCategory.IMAGES, "a.jpg", false)
+                .copy(lastModifiedMillis = justBeforeNyMidnight),
+            entry("2", WhatsAppAccount.STANDARD, MediaCategory.IMAGES, "b.jpg", false)
+                .copy(lastModifiedMillis = justBeforeNyMidnight + 60_000L),
+            entry("3", WhatsAppAccount.STANDARD, MediaCategory.IMAGES, "c.jpg", false)
+                .copy(lastModifiedMillis = justAfterNyMidnight),
+            entry("4", WhatsAppAccount.STANDARD, MediaCategory.IMAGES, "d.jpg", false)
+                .copy(lastModifiedMillis = justAfterNyMidnight + 60_000L),
+        )
+
+        val plan = RuleEngine.buildPlan(
+            entries = entries,
+            config = OrganizationRuleConfig(groupByMonth = true, flagDuplicates = false),
+            zoneId = nyZone,
+        )
+        assertEquals(
+            listOf("Images/2026-11", "Images/2026-11", "Images/2026-12", "Images/2026-12"),
+            plan.items.map { it.targetRelativeDir },
+        )
+    }
+
     private fun entry(
         id: String,
         account: WhatsAppAccount,

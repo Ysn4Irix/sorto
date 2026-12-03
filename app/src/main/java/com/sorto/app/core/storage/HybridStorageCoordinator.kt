@@ -31,6 +31,10 @@ class HybridStorageCoordinator(
         return if (entry.isSafUri) safEngine.openInputStream(entry) else directEngine.openInputStream(entry)
     }
 
+    override suspend fun <T> withBatchCache(block: suspend () -> T): T {
+        return safEngine.withBatchCache(block)
+    }
+
     override suspend fun moveOrCopyEntry(
         entry: ScanEntry,
         destinationRootFolder: String,
