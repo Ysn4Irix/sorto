@@ -29,8 +29,8 @@ jobs:
 
       - name: Install compileSdk 36 platform
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;35.0.0"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
@@ -46,7 +46,9 @@ jobs:
           fi
 
       - name: Run full verification before release
-        run: ./gradlew formatCheck lintDebug compileDebugKotlin compileReleaseKotlin testDebugUnitTest --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew formatCheck lintDebug compileDebugKotlin compileReleaseKotlin testDebugUnitTest --no-daemon
 
       - name: Scan source tree before packaging
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
