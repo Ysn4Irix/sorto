@@ -307,13 +307,26 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
         inspectEntry(null)
         viewModelScope.launch {
             _uiState.update { it.copy(isExecutingOperation = true) }
-            val summary = container.executor.stageToTrash(listOf(entry), _uiState.value.rules)
-            _uiState.update {
-                it.copy(
-                    isExecutingOperation = false,
-                    lastUndoableBatchId = summary.batchId,
-                    snackbarMessage = "Staged ${entry.name} to Trash",
-                )
+            try {
+                val summary = container.executor.stageToTrash(listOf(entry), _uiState.value.rules)
+                _uiState.update {
+                    it.copy(
+                        isExecutingOperation = false,
+                        lastUndoableBatchId = if (summary.succeededCount > 0) summary.batchId else null,
+                        snackbarMessage = if (summary.succeededCount > 0) {
+                            "Staged ${entry.name} to Trash"
+                        } else {
+                            "Could not stage ${entry.name}"
+                        },
+                    )
+                }
+            } catch (ex: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isExecutingOperation = false,
+                        snackbarMessage = ex.message ?: "Failed to stage file to Trash",
+                    )
+                }
             }
         }
     }
@@ -350,16 +363,25 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
     fun undoBatch(batchId: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isExecutingOperation = true) }
-            val restored = container.executor.undoBatch(batchId)
-            _uiState.update {
-                it.copy(
-                    isExecutingOperation = false,
-                    lastUndoableBatchId = null,
-                    snackbarMessage = if (restored > 0) "Restored $restored files" else "Nothing restored (check folder permission)",
-                )
-            }
-            if (restored > 0) {
-                startScan()
+            try {
+                val restored = container.executor.undoBatch(batchId)
+                _uiState.update {
+                    it.copy(
+                        isExecutingOperation = false,
+                        lastUndoableBatchId = null,
+                        snackbarMessage = if (restored > 0) "Restored $restored files" else "Nothing restored (check folder permission)",
+                    )
+                }
+                if (restored > 0) {
+                    startScan()
+                }
+            } catch (ex: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isExecutingOperation = false,
+                        snackbarMessage = ex.message ?: "Undo failed",
+                    )
+                }
             }
         }
     }
@@ -367,12 +389,21 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
     fun emptyTrash() {
         viewModelScope.launch {
             _uiState.update { it.copy(isExecutingOperation = true) }
-            val deleted = container.executor.emptyTrash()
-            _uiState.update {
-                it.copy(
-                    isExecutingOperation = false,
-                    snackbarMessage = "Permanently deleted $deleted staged files",
-                )
+            try {
+                val deleted = container.executor.emptyTrash()
+                _uiState.update {
+                    it.copy(
+                        isExecutingOperation = false,
+                        snackbarMessage = "Permanently deleted $deleted staged files",
+                    )
+                }
+            } catch (ex: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isExecutingOperation = false,
+                        snackbarMessage = ex.message ?: "Failed to empty Trash",
+                    )
+                }
             }
         }
     }

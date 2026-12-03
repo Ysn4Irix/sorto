@@ -13,6 +13,12 @@ Lightweight, 100% offline Android utility for identifying, deduplicating, and or
 ## Build & Verification Commands (Windows PowerShell)
 
 ```powershell
+# Check formatting across Kotlin, XML, Gradle, YAML, and Markdown
+.\gradlew.bat formatCheck
+
+# Typecheck Kotlin debug, release, and test sources
+.\gradlew.bat compileDebugKotlin compileReleaseKotlin compileDebugUnitTestKotlin
+
 # Run JVM, Room, WorkManager, and Robolectric Compose UI unit tests
 .\gradlew.bat testDebugUnitTest
 
@@ -29,4 +35,8 @@ Lightweight, 100% offline Android utility for identifying, deduplicating, and or
 - Design system tokens and visual specification: [DESIGN.md](DESIGN.md)
 - Explored design concepts: [docs/design-concepts.md](docs/design-concepts.md)
 - Implementation plan and verification status: [docs/plans/sorto-android-app.md](docs/plans/sorto-android-app.md)
+- CI/CD workflows, SHA pinning, and release signing: [docs/ci-cd.md](docs/ci-cd.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Security & offline privacy policy: [SECURITY.md](SECURITY.md)
+- Environment variable template: [.env.example](.env.example)
 - Project rules and build profile: [AGENTS.md](AGENTS.md)

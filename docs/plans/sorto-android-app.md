@@ -32,7 +32,7 @@
 - **Binary & Runtime Footprint:** Release APK under 8 MB (R8/shrinkResources enabled, no heavy ML/network SDKs); cold start under 700 ms on mid-range Android devices; smooth 60fps scrolling on directories with 10,000+ media entries.
 - **Zero Unintended Data Loss:** 100% of file move operations are journaled in Room with verifiable source/destination URIs/paths and reversible via one-tap Undo; delete operations require explicit confirmation and default to reversible staging where storage permissions allow.
 - **Hybrid Storage Reliability:** Automatic fallback between `DirectFileStorageEngine` (`MANAGE_EXTERNAL_STORAGE`) and `SafStorageEngine` (`DocumentFile` + `MediaStore`), covering both `com.whatsapp` and `com.whatsapp.w4b` without crashes on missing or restricted directories.
-- **Privacy Guarantee:** `AndroidManifest.xml` declares zero `INTERNET` or `ACCESS_NETWORK_STATE` permissions.
+- **Privacy Guarantee:** App manifest declares zero `INTERNET` permission (`ACCESS_NETWORK_STATE` is merged strictly from WorkManager for job constraint evaluation; no network calls exist).
 - **Accessibility & UI Craft:** All screens conform strictly to `DESIGN.md` tokens, `antislop` rules (`during` mode), minimum `48dp x 48dp` touch targets with `8dp+` spacing, WCAG AA contrast (`>= 4.5:1` text, `>= 3:1` non-text), TalkBack semantics, and 200% font scale support.
 
 ---
@@ -41,10 +41,10 @@
 
 | Layer | Choice | Rationale |
 |---|---|---|
-| **Language** | Kotlin 2.1+ | Null-safe, concise coroutines/Flow concurrency for background file I/O |
-| **UI Toolkit** | Jetpack Compose + Material 3 Expressive (`1.5+`) & Adaptive | Native MaterialExpressiveTheme, LinearWavyProgressIndicator, FloatingToolbar, NavigationSuiteScaffold, ListDetailPaneScaffold |
-| **Color Engine** | MaterialKolor (`com.materialkolor:material-kolor`) | Generates consistent `SPEC_2025` / `PaletteStyle.Expressive` fallback schemes on Android 10-11 alongside Android 12+ dynamic colors |
-| **Media Viewer** | Coil 3 + Telephoto (`me.saket.telephoto:zoomable-image-coil`) | Local-only async thumbnails plus hardware-accelerated `ZoomableImage` pinch-to-zoom media inspection |
+| **Language** | Kotlin 2.4+ | Null-safe, concise coroutines/Flow concurrency for background file I/O |
+| **UI Toolkit** | Jetpack Compose + Material 3 (BOM `2026.03.00`) | Adaptive `FloatingPillNavigationDock`, `SortoNavigationRail`, `SortoWavyProgressIndicator`, expressive shapes and color schemes |
+| **Color Engine** | MaterialKolor (`com.materialkolor:material-kolor:4.1.1`) | Generates consistent `PaletteStyle.Expressive` fallback schemes on Android 10-11 alongside Android 12+ dynamic colors |
+| **Media Viewer** | Coil 3 (`3.5.0`) + Telephoto (`me.saket.telephoto:zoomable-image-coil3:0.19.0`) | Local-only async thumbnails plus hardware-accelerated `ZoomableAsyncImage` pinch-to-zoom media inspection |
 | **Navigation** | Navigation Compose (type-safe routes) | Predictive back support (Android 14+), clean tab state preservation |
 | **DI** | Manual `AppContainer` (constructor DI) | Avoids annotation processor bloat/runtime overhead to keep APK lightweight |
 | **Persistence** | Room (with KSP) + DataStore Preferences | Reliable SQLite transaction journal for Undo + lightweight user preferences |

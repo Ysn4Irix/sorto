@@ -236,6 +236,8 @@ class SafStorageEngine(
         if (!appTrashDir.exists() && !appTrashDir.mkdirs()) {
             throw StorageAccessException.DestinationUnavailable("Cannot create app trash folder")
         }
+        val nomedia = File(appTrashDir, ".nomedia")
+        if (!nomedia.exists()) runCatching { nomedia.createNewFile() }
         val target = DirectFileStorageEngine.resolveCollisionFreeFile(appTrashDir, entry.name)
         val bytes = context.contentResolver.openInputStream(entry.sourceRef.toUri())?.use { input ->
             target.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
@@ -265,7 +267,6 @@ class SafStorageEngine(
         originalName: String,
     ): Boolean = withContext(Dispatchers.IO) {
         if (!isOriginalSaf) return@withContext false
-        val originalUri = originalSourceRef.toUri()
         // For SAF restores, recreate inside the persisted parent tree if accessible.
         val targetParentUri = context.contentResolver.persistedUriPermissions
             .firstOrNull { it.isWritePermission }?.uri ?: return@withContext false
@@ -302,11 +303,11 @@ class SafStorageEngine(
 
     private fun copyUriStreams(source: Uri, target: Uri): Long {
         val input = context.contentResolver.openInputStream(source)
-            ?: throw StorageAccessException.PermissionRevoked(source.toString())
+            ?: throw StorageAccessException.PermissionRevoked("source file")
         val output = context.contentResolver.openOutputStream(target)
             ?: run {
                 input.close()
-                throw StorageAccessException.DestinationUnavailable("Cannot write to $target")
+                throw StorageAccessException.DestinationUnavailable("Cannot write destination file")
             }
         return input.use { src ->
             output.use { dst ->

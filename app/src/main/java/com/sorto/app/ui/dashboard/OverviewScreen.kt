@@ -167,7 +167,7 @@ fun OverviewScreen(
             }
         }
 
-        // Concept 2 Hero Storage Card (28dp radius + LinearWavyProgressIndicator)
+        // Concept 2 Hero Storage Card (28dp radius + SortoWavyProgressIndicator)
         item(key = "hero_card") {
             Card(
                 colors = CardDefaults.cardColors(

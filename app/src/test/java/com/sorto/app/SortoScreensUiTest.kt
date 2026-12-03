@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -156,6 +158,38 @@ class SortoScreensUiTest {
 
         composeRule.onNodeWithText("Voice").performClick()
         assertEquals(CategoryFilter.VOICE, selectedFilter)
+    }
+
+    @Test
+    fun `organize diff view toggles row selection via checkbox`() {
+        var toggledId: String? = null
+        val state = sampleReadyUiState().copy(
+            showDiffView = true,
+            selectedIds = setOf("img-1"),
+        )
+
+        composeRule.setContent {
+            SortoTheme(useDynamicColor = false) {
+                OrganizeScreen(
+                    uiState = state,
+                    onSelectCategory = {},
+                    onSelectAccount = {},
+                    onToggleDiffView = {},
+                    onToggleSelection = { toggledId = it },
+                    onSelectAll = {},
+                    onClearSelection = {},
+                    onInspectEntry = {},
+                    onExecutePlan = {},
+                    onStageSelectedToTrash = {},
+                    onRescan = {},
+                    onPickSafFolder = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Move Selected").assertIsDisplayed()
+        composeRule.onAllNodes(isToggleable()).onFirst().performClick()
+        assertEquals("img-1", toggledId)
     }
 
     @Test

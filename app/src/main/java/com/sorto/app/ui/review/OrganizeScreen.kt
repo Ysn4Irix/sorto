@@ -266,7 +266,9 @@ fun OrganizeScreen(
             }
             DiffPreviewList(
                 items = filteredPlanItems,
+                selectedIds = uiState.selectedIds,
                 destinationRoot = uiState.rules.destinationFolderName,
+                onToggleSelection = onToggleSelection,
                 onInspectEntry = onInspectEntry,
                 modifier = Modifier.weight(1f),
             )
@@ -398,7 +400,9 @@ private fun MediaThumbnailGrid(
 @Composable
 private fun DiffPreviewList(
     items: List<PlannedMove>,
+    selectedIds: Set<String>,
     destinationRoot: String,
+    onToggleSelection: (String) -> Unit,
     onInspectEntry: (ScanEntry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -408,6 +412,7 @@ private fun DiffPreviewList(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(items = items, key = { it.id }) { planned ->
+            val isSelected = planned.entry.id in selectedIds
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -426,8 +431,8 @@ private fun DiffPreviewList(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Checkbox(
-                        checked = false,
-                        onCheckedChange = { onInspectEntry(planned.entry) },
+                        checked = isSelected,
+                        onCheckedChange = { onToggleSelection(planned.entry.id) },
                         modifier = Modifier.size(48.dp),
                     )
                     Column(

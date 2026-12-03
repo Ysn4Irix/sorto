@@ -2,7 +2,6 @@ package com.sorto.app.core.storage
 
 import com.sorto.app.core.model.ScanEntry
 import com.sorto.app.core.model.StorageAccessMode
-import com.sorto.app.core.model.WhatsAppAccount
 import java.io.InputStream
 
 sealed class StorageAccessException(message: String, cause: Throwable? = null) :
@@ -56,14 +55,3 @@ interface StorageEngine {
 
     suspend fun deletePermanently(ref: String, isSafUri: Boolean): Boolean
 }
-
-data class RawScannedFile(
-    val account: WhatsAppAccount,
-    val name: String,
-    val relativePath: String,
-    val sourceRef: String,
-    val isSafUri: Boolean,
-    val sizeBytes: Long,
-    val lastModifiedMillis: Long,
-    val mimeType: String,
-)

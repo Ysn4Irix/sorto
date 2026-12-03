@@ -22,3 +22,7 @@ captures/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Python bytecode from toolkit scripts
+__pycache__/
+*.py[cod]

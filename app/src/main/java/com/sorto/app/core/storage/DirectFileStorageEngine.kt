@@ -104,7 +104,8 @@ class DirectFileStorageEngine(
         val destBase = File(externalRootProvider(), destinationRootFolder)
         val destDir = if (targetRelativeDir.isBlank()) destBase else File(destBase, targetRelativeDir)
         if (!destDir.exists() && !destDir.mkdirs()) {
-            throw StorageAccessException.DestinationUnavailable("Cannot create ${destDir.absolutePath}")
+            val friendlyPath = if (targetRelativeDir.isBlank()) destinationRootFolder else "$destinationRootFolder/$targetRelativeDir"
+            throw StorageAccessException.DestinationUnavailable("Cannot create $friendlyPath")
         }
 
         val targetFile = resolveCollisionFreeFile(destDir, targetFileName)

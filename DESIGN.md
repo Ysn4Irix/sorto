@@ -1,7 +1,7 @@
 ---
 name: sorto
 description: Material You Expressive design system for sorto, a lightweight offline Android app for identifying and organizing WhatsApp directories.
-status: confirmed-concept-2-awaiting-final-signoff
+status: confirmed
 dials:
   energy: 2
   rhythm: 2
@@ -161,11 +161,11 @@ components:
 
 ## Overview
 
-**sorto** adopts **Concept 2: Material You Expressive** for a lightweight, 100% offline Android utility built with Kotlin and Jetpack Compose. The visual language pairs Android 12+ wallpaper-derived dynamic color (with a static Teal and Ochre fallback powered by MaterialKolor `SPEC_2025` on Android 10-11) with asymmetric tonal Bento containers, expressive wavy progress indicators, and a detached floating pill toolbar anchored in the thumb zone.
+**sorto** adopts **Concept 2: Material You Expressive** for a lightweight, 100% offline Android utility built with Kotlin and Jetpack Compose. The visual language pairs Android 12+ wallpaper-derived dynamic color (with a static Teal and Ochre fallback powered by MaterialKolor `PaletteStyle.Expressive` on Android 10-11) with asymmetric tonal Bento containers, expressive wavy progress indicators, and a detached floating pill toolbar anchored in the thumb zone.
 
 - **Audience:** Android smartphone users managing cluttered WhatsApp and WhatsApp Business storage directories who want clear visual grouping and reversible sorting without cloud dependencies.
-- **Liveliness Dials:** `ENERGY 2` (balanced, friendly native utility), `RHYTHM 2` (expressive hero progress card + asymmetric 2-column Bento mosaic + clean rule/journal rows), `MOTION 2` (Material 3 Expressive spring transitions, shared container sizing, and predictive back support, disabled when system `ANIMATOR_DURATION_SCALE == 0`).
-- **Compose Library Foundation:** `androidx.compose.material3` (`1.5+` Material 3 Expressive + Adaptive), `com.materialkolor:material-kolor` (seed fallback & `SPEC_2025`), `me.saket.telephoto:zoomable-image-coil` (pinch-to-zoom media preview), and R8-tree-shaken **Material Symbols Rounded** vector drawables.
+- **Liveliness Dials:** `ENERGY 2` (balanced, friendly native utility), `RHYTHM 2` (expressive hero progress card + asymmetric 2-column Bento mosaic + clean rule/journal rows), `MOTION 2` (expressive Compose animations, container motion, and predictive back support, disabled when system `ANIMATOR_DURATION_SCALE == 0`).
+- **Compose Library Foundation:** `androidx.compose.material3` (Compose BOM `2026.03.00`, Material 3 + Adaptive), `com.materialkolor:material-kolor:4.1.1` (seed fallback), `me.saket.telephoto:zoomable-image-coil3` (pinch-to-zoom media preview), custom `SortoWavyProgressIndicator`, and **Material Symbols** vector drawables.
 
 ## Colors
 
@@ -190,11 +190,11 @@ On Android 12+ (API 31+), `dynamicLightColorScheme` and `dynamicDarkColorScheme`
 ## Layout
 
 - **8dp Baseline Grid:** All spacing uses multiples of `4dp` / `8dp` (`16dp` outer screen margins on phones `< 600dp`, `24dp` margins on medium/expanded tablet screens).
-- **Adaptive Navigation (`NavigationSuiteScaffold`):**
-  - **Phones (`< 600dp`):** Collapsing Expressive Top App Bar + detached floating bottom pill toolbar (`Home`, `Grid`, `Rules`, `Log`, `12dp-16dp` bottom/side inset) paired with a detached `56dp` squircle FAB. Scrollable lists reserve bottom content padding (`88dp+`) so the floating toolbar never occludes final items.
-  - **Tablets / Foldables (`>= 600dp`):** Automatically transitions to a left `NavigationRail` + `ListDetailPaneScaffold` showing category overview on the left and media grid / dry-run diff on the right.
+- **Adaptive Navigation (`BoxWithConstraints` at `600.dp`):**
+  - **Phones (`< 600dp`):** Floating bottom pill dock (`FloatingPillNavigationDock` with `Home`, `Grid`, `Rules`, `Log`, `12dp-16dp` inset) paired with a detached `56dp` squircle FAB. Scrollable lists reserve bottom content padding (`104dp`) so the floating toolbar never occludes final items.
+  - **Tablets / Foldables (`>= 600dp`):** Transitions automatically to `SortoNavigationRail` alongside the main navigation container.
 - **Overview Hierarchy (Bento Mosaic):**
-  1. Hero Storage Card (`28dp` radius) displaying total WhatsApp + WA Business footprint and a `LinearWavyProgressIndicator` showing organized ratio.
+  1. Hero Storage Card (`28dp` radius) displaying total WhatsApp + WA Business footprint and a `SortoWavyProgressIndicator` showing organized ratio.
   2. Asymmetric 2-column Bento row: tall left `Images` card (`24dp` radius) containing a `2x2` visual thumbnail collage (`8dp` inner corners) beside two stacked right tiles (`Duplicates` in Ochre tertiary container + `Voice Notes` in secondary container).
   3. Expandable category/rule rows below as needed.
 
@@ -217,11 +217,11 @@ On Android 12+ (API 31+), `dynamicLightColorScheme` and `dynamicDarkColorScheme`
 
 - **Iconography:** **Material Symbols Rounded** (`24dp` standard, `FILL=1` for active navigation items, `FILL=0` for inactive items). Zero emoji in UI chrome.
 - **Floating Pill Toolbar + FAB:** `56dp` height pill housing 4 top-level destinations (`Home`, `Grid`, `Rules`, `Log`) beside a `56dp x 56dp` squircle action button (`tertiary` Ochre) for launching organization or scanning.
-- **Wavy Progress & Scanning Indicators:** `LinearWavyProgressIndicator` during active scans and organized-ratio display, paired with explicit text progress counts and a `48dp` `Cancel` button.
-- **Interactive Media Grid (`Grid` / Organize):** Horizontal `FilterChip` bar (`All`, `Images`, `Video`, `Docs`, `Voice`) above a 3-column thumbnail grid (or adaptive multi-column grid on tablets). Tapping a thumbnail opens a **Telephoto** `ZoomableImage` bottom sheet/viewer; selection targets maintain `48dp x 48dp` minimum hit areas with `>= 8dp` spacing.
+- **Wavy Progress & Scanning Indicators:** `SortoWavyProgressIndicator` during active scans and organized-ratio display, paired with explicit text progress counts and a `48dp` `Cancel Scan` button.
+- **Interactive Media Grid (`Grid` / Organize):** Horizontal `FilterChip` bars (account and category filters) above an adaptive thumbnail grid (`108.dp` cells). Tapping a thumbnail opens a **Telephoto** `ZoomableAsyncImage` modal bottom sheet; selection targets maintain `48dp x 48dp` minimum hit areas with `>= 8dp` spacing.
 - **UI States (`antislop` R-27):**
   - **Empty State:** Explains missing folder grant (`No WhatsApp folder granted`) and presents a single `48dp+` primary button (`Select WhatsApp Folder`) plus optional All Files Access guidance.
-  - **Scanning State:** `LinearWavyProgressIndicator`, live item counter, and `Cancel` button.
+  - **Scanning State:** `SortoWavyProgressIndicator`, live item counter, and `Cancel Scan` button.
   - **Error State:** Names the specific cause (e.g., revoked SAF URI for `com.whatsapp` or `com.whatsapp.w4b`) with explicit `Re-grant SAF Access` and `Enable All Files Access` recovery actions.
 - **Confirmation & Undo:** Destructive deletes require an explicit Material 3 confirmation dialog before permanent removal; file moves immediately log to Room and present a `Snackbar` with a one-tap `Undo` action.
 
