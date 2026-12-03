@@ -27,7 +27,7 @@ Create or change workflows only during project setup, when asked, or when the ta
 - Include dependency review and vulnerability scanning.
 - Use caching, set least-privilege `permissions:` (default `contents: read`), and keep secrets in GitHub Secrets.
 - Pin third-party actions to a full commit SHA.
-- Publish releases (changelog plus artifacts) only when a version tag is pushed. Pushing a tag is a remote operation (see below).
+- Publish releases (changelog plus artifacts) on SemVer version tags (either when a `v*.*.*` tag is pushed or when `release.yml` is dispatched on `main` to verify, create the tag, and publish). Pushing a tag from local Git is a remote operation (see below).
 - Be documented in `docs/ci-cd.md`, linked from `README.md`.
 
 Never commit secrets. Never bypass, skip, or weaken failing checks. Never release a broken build.

@@ -18,10 +18,11 @@ This repository uses GitHub Actions workflows under `.github/workflows/` configu
   - `dependency-review`: Runs `actions/dependency-review-action` on pull requests (`fail-on-severity: high`).
   - `vulnerability-scan`: Runs `aquasecurity/trivy-action` against the workspace (`severity: HIGH,CRITICAL`, `exit-code: 1`).
 
-### 2. Tag-Triggered Release ([release.yml](../.github/workflows/release.yml))
-- **Trigger:** Runs strictly when a SemVer tag matching `v*.*.*` is pushed (`git push origin vX.Y.Z` after explicit user authorization).
+### 2. Release & Tag Creation ([release.yml](../.github/workflows/release.yml))
+- **Triggers:** Runs either when a SemVer tag matching `v[0-9]+.[0-9]+.[0-9]+*` is pushed (`git push origin vX.Y.Z` after explicit user authorization) or when manually triggered via `workflow_dispatch` on `main` (with optional `version` override and `prerelease` toggle).
+- **Version Resolution & Guardrails:** On `workflow_dispatch`, the workflow validates `refs/heads/main`, defaults `version` to `versionName` in `app/build.gradle.kts` (`0.1.0` -> `v0.1.0`) when left blank, enforces SemVer format, and fails fast if `vX.Y.Z` already exists on `origin`. Update `app/build.gradle.kts` (`versionCode` / `versionName`) and [CHANGELOG.md](../CHANGELOG.md) on `main` before triggering a new release so APK metadata matches the created tag.
 - **Permissions:** Top-level `contents: read`, scoped `contents: write` exclusively on the `publish-release` job.
-- **Steps:** Re-runs format, lint, Kotlin typechecks, unit/UI tests, and Trivy security scanning before building the R8 APK, verifying zero `INTERNET` permission, generating `SHA256SUMS.txt`, and publishing release artifacts + [CHANGELOG.md](../CHANGELOG.md) via `softprops/action-gh-release`.
+- **Steps:** Re-runs format, lint, Kotlin typechecks, unit/UI tests, and Trivy security scanning before building the R8 APK, verifying zero `INTERNET` permission, generating `SHA256SUMS.txt`, creating and pushing the annotated `vX.Y.Z` Git tag on `workflow_dispatch` runs, and publishing release artifacts + [CHANGELOG.md](../CHANGELOG.md) via `softprops/action-gh-release`.
 
 ## Third-Party Action Pinning
 
