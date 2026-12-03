@@ -35,7 +35,7 @@ Never commit secrets. Never bypass, skip, or weaken failing checks. Never releas
 ### Commits
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `ci:`; append `!` for breaking changes).
 - Commit locally after a task passes verification. Each commit is one logical change, and no commit has failing checks unless the user asks for a WIP commit.
-- Prefer a local branch (`feat/<slug>`, `fix/<slug>`) for multi-step work.
+- Work directly on `main` only (per user directive; do not create feature branches).
 - Never amend, rebase, or squash commits that may already exist on a remote.
 
 ### Versioning (SemVer)
@@ -245,3 +245,14 @@ End implementation work with:
 ## Language
 The user writes in English. Reply in English whatever language a prompt uses. Code, identifiers, comments, commit messages, and documentation are in English. This overrides AG Kit's "respond in the user's language" rule.
 <!-- ag-init:rule:language:end -->
+
+<!-- ag-init:rule:ui-text-management:start -->
+## UI Text Management
+
+For projects with a user interface:
+- Store user-facing UI strings in centralized, dedicated files.
+- Never hardcode UI text directly in components or pages.
+- Use consistent keys and avoid duplicated strings.
+- Keep translations organized by language when multilingual support exists.
+- Review spelling, grammar, and consistency whenever adding or modifying UI text.
+<!-- ag-init:rule:ui-text-management:end -->
