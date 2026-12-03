@@ -30,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sorto.app.R
 import com.sorto.app.ui.SortoUiState
@@ -51,10 +53,23 @@ fun JournalScreen(
         val totalTrashBytes = uiState.trashItems.sumOf { it.sizeBytes }
         AlertDialog(
             onDismissRequest = { showEmptyConfirm = false },
-            title = { Text("Delete ${uiState.trashItems.size} staged files?") },
+            title = {
+                Text(
+                    pluralStringResource(
+                        R.plurals.journal_empty_dialog_title,
+                        uiState.trashItems.size,
+                        uiState.trashItems.size,
+                    )
+                )
+            },
             text = {
                 Text(
-                    "Permanently delete ${uiState.trashItems.size} staged files (${formatBytes(totalTrashBytes)}). This action cannot be undone."
+                    pluralStringResource(
+                        R.plurals.journal_empty_dialog_body,
+                        uiState.trashItems.size,
+                        uiState.trashItems.size,
+                        formatBytes(totalTrashBytes),
+                    )
                 )
             },
             confirmButton = {
@@ -69,7 +84,7 @@ fun JournalScreen(
                     ),
                     modifier = Modifier.height(48.dp),
                 ) {
-                    Text("Delete Forever")
+                    Text(stringResource(R.string.journal_delete_forever))
                 }
             },
             dismissButton = {
@@ -77,7 +92,7 @@ fun JournalScreen(
                     onClick = { showEmptyConfirm = false },
                     modifier = Modifier.height(48.dp),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
@@ -91,11 +106,11 @@ fun JournalScreen(
         item(key = "header") {
             Column {
                 Text(
-                    text = "Operation Journal",
+                    text = stringResource(R.string.journal_title),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
-                    text = "Local Room log of reversible moves and staged Trash",
+                    text = stringResource(R.string.journal_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -121,18 +136,23 @@ fun JournalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Staged Trash",
+                            text = stringResource(R.string.journal_trash_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                         Text(
-                            text = "${uiState.trashItems.size} items · ${formatBytes(trashBytes)}",
+                            text = pluralStringResource(
+                                R.plurals.journal_trash_stats,
+                                uiState.trashItems.size,
+                                uiState.trashItems.size,
+                                formatBytes(trashBytes),
+                            ),
                             style = MonoStatTextStyle,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                     }
                     Text(
-                        text = "Staged items stay out of WhatsApp and gallery apps until you confirm deletion.",
+                        text = stringResource(R.string.journal_trash_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
@@ -154,7 +174,7 @@ fun JournalScreen(
                                 contentDescription = null,
                             )
                             Spacer(Modifier.padding(4.dp))
-                            Text("Empty Staged Trash")
+                            Text(stringResource(R.string.journal_empty_trash_cta))
                         }
                     }
                 }
@@ -175,11 +195,11 @@ fun JournalScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = "No organization batches yet",
+                            text = stringResource(R.string.journal_empty_title),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
-                            text = "Run an organization plan from Overview or Organize to see reversible history here.",
+                            text = stringResource(R.string.journal_empty_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -210,7 +230,9 @@ fun JournalScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                text = if (batch.isUndone) "Restored" else "Reversible",
+                                text = stringResource(
+                                    if (batch.isUndone) R.string.journal_status_restored else R.string.journal_status_reversible
+                                ),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (batch.isUndone) {
                                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -220,7 +242,13 @@ fun JournalScreen(
                             )
                         }
                         Text(
-                            text = "${batch.itemCount} files · ${formatBytes(batch.totalBytes)} · ${formatShortDate(batch.timestampMillis)}",
+                            text = pluralStringResource(
+                                R.plurals.journal_batch_stats,
+                                batch.itemCount,
+                                batch.itemCount,
+                                formatBytes(batch.totalBytes),
+                                formatShortDate(batch.timestampMillis),
+                            ),
                             style = MonoStatTextStyle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -238,7 +266,7 @@ fun JournalScreen(
                                     contentDescription = null,
                                 )
                                 Spacer(Modifier.padding(4.dp))
-                                Text("Undo Batch")
+                                Text(stringResource(R.string.journal_undo_batch))
                             }
                         }
                     }

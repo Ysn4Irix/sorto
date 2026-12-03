@@ -1,3 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">sorto</string>
+
+    <!-- Common actions and labels -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_undo">Undo</string>
+    <string name="label_unknown_date">Unknown date</string>
+    <string name="label_selected">Selected</string>
+
+    <!-- Navigation destinations -->
+    <string name="nav_home">Home</string>
+    <string name="nav_grid">Grid</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_log">Log</string>
+    <string name="fab_desc_organize">Organize files</string>
+    <string name="fab_desc_scan">Scan WhatsApp directory</string>
+
+    <!-- Filter chips & accounts -->
+    <string name="filter_all">All</string>
+    <string name="filter_images">Images</string>
+    <string name="filter_video">Video</string>
+    <string name="filter_docs">Docs</string>
+    <string name="filter_voice">Voice</string>
+    <string name="filter_duplicates">Duplicates</string>
+    <string name="account_all">All Accounts</string>
+    <string name="account_whatsapp">WhatsApp</string>
+    <string name="account_business">WA Business</string>
+
+    <!-- Category & storage access labels -->
+    <string name="category_images">Images</string>
+    <string name="category_video">Video</string>
+    <string name="category_documents">Documents</string>
+    <string name="category_audio">Audio</string>
+    <string name="category_voice_notes">Voice Notes</string>
+    <string name="category_gifs">GIFs</string>
+    <string name="category_stickers">Stickers</string>
+    <string name="category_statuses">.Statuses</string>
+    <string name="category_other">Other</string>
+    <string name="access_mode_direct">Direct Storage</string>
+    <string name="access_mode_saf">SAF Tree</string>
+    <string name="access_mode_mediastore">MediaStore</string>
+    <string name="access_mode_unavailable">No Access</string>
+
+    <!-- State views -->
+    <string name="state_scanning_title">Scanning WhatsApp directories</string>
+    <string name="state_scanning_preparing">Preparing directory index</string>
+    <string name="state_scanning_folder">Inspecting %1$s</string>
+    <plurals name="state_scanning_count">
+        <item quantity="one">%1$d file inspected</item>
+        <item quantity="other">%1$d files inspected</item>
+    </plurals>
+    <string name="state_scanning_starting">Starting scan</string>
+    <string name="state_cancel_scan">Cancel Scan</string>
+
+    <string name="state_empty_permission_title">No WhatsApp folder granted</string>
+    <string name="state_empty_permission_body">Select your WhatsApp or WA Business directory via Android folder picker, or allow All Files Access for direct scanning.</string>
+    <string name="state_select_saf_folder">Select WhatsApp Folder</string>
+    <string name="state_allow_all_files">Allow All Files Access</string>
+
+    <string name="state_empty_media_title">No WhatsApp media found</string>
+    <string name="state_empty_media_body">The granted folder contains no supported WhatsApp images, videos, documents, or voice notes.</string>
+    <string name="state_scan_again">Scan Again</string>
+    <string name="state_pick_different_folder">Pick Different Folder</string>
+
+    <string name="state_error_revoked_title">Folder access needs renewal</string>
+    <string name="state_error_generic_title">Scan could not complete</string>
+    <string name="state_regrant_saf">Re-grant SAF Folder</string>
+    <string name="state_retry_scan">Retry Scan</string>
+    <string name="state_enable_all_files">Enable All Files Access</string>
+
+    <!-- Onboarding screen -->
+    <string name="onboarding_subtitle">Offline WhatsApp directory organizer</string>
+    <string name="onboarding_safety_title">How sorto keeps files safe</string>
+    <string name="onboarding_safety_body">100% offline on-device scanning with zero network access. Every organized batch records original paths locally so you can undo moves in one tap.</string>
+    <string name="onboarding_detected_accounts">Detected installed: %1$s</string>
+    <string name="onboarding_access_title">Choose storage access</string>
+    <string name="onboarding_access_body">Use Android\'s folder picker (SAF) to grant access strictly to Android/media/com.whatsapp, or allow All Files Access for faster bulk organization across WhatsApp and WA Business.</string>
+    <string name="onboarding_saf_cta">Select WhatsApp Folder (SAF)</string>
+    <string name="onboarding_all_files_cta">Allow All Files Access (Fast Mode)</string>
+    <string name="onboarding_continue">Continue to Overview</string>
+    <string name="onboarding_skip">Skip for now</string>
+
+    <!-- Overview screen -->
+    <plurals name="overview_header_meta">
+        <item quantity="one">%1$s · %2$d file indexed</item>
+        <item quantity="other">%1$s · %2$d files indexed</item>
+    </plurals>
+    <string name="overview_rescan">Rescan</string>
+    <string name="overview_storage_title">Detected WhatsApp storage</string>
+    <plurals name="overview_queued_count">
+        <item quantity="one">%1$d queued</item>
+        <item quantity="other">%1$d queued</item>
+    </plurals>
+    <plurals name="overview_queued_summary">
+        <item quantity="one">Ready to organize %1$s across %2$d rule match</item>
+        <item quantity="other">Ready to organize %1$s across %2$d rule matches</item>
+    </plurals>
+    <string name="overview_images_meta">%1$s · %2$d</string>
+    <string name="overview_voice_audio_title">Voice &amp; Audio</string>
+    <plurals name="overview_category_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+
+    <!-- Organize screen -->
+    <string name="organize_trash_dialog_title">Stage selected files to Trash?</string>
+    <plurals name="organize_trash_dialog_body">
+        <item quantity="one">Move %1$d selected file into %2$s/.trash. You can restore it anytime from the Log tab before emptying trash.</item>
+        <item quantity="other">Move %1$d selected files into %2$s/.trash. You can restore them anytime from the Log tab before emptying trash.</item>
+    </plurals>
+    <string name="organize_stage_to_trash">Stage to Trash</string>
+    <string name="organize_title">Organize</string>
+    <plurals name="organize_subtitle">
+        <item quantity="one">%1$d item · %2$d queued</item>
+        <item quantity="other">%1$d items · %2$d queued</item>
+    </plurals>
+    <string name="organize_mode_grid">Grid</string>
+    <string name="organize_mode_diff">Diff</string>
+    <string name="organize_clear_count">Clear (%1$d)</string>
+    <string name="organize_trash">Trash</string>
+    <string name="organize_move_selected">Move Selected</string>
+    <string name="organize_select_all">Select All</string>
+    <string name="organize_all_count">Organize All (%1$d)</string>
+    <string name="organize_duplicate_badge">Duplicate</string>
+    <string name="organize_diff_from">From: %1$s</string>
+    <string name="organize_diff_to">To: %1$s/%2$s/%3$s</string>
+
+    <!-- Media inspect sheet -->
+    <string name="sheet_account_category">%1$s · %2$s</string>
+    <string name="sheet_size_date">%1$s · %2$s</string>
+    <string name="sheet_duplicate_notice">Exact SHA-256 duplicate copy detected</string>
+    <string name="sheet_stage_trash">Stage Trash</string>
+    <string name="sheet_organize_now">Organize Now</string>
+
+    <!-- Rules & Settings screen -->
+    <string name="rules_title">Rules &amp; Settings</string>
+    <string name="rules_subtitle">Configure how sorto categorizes WhatsApp files and stores output</string>
+    <string name="rules_presets_header">Organization presets</string>
+    <string name="rules_group_month_title">Group by Category / YYYY-MM</string>
+    <string name="rules_group_month_subtitle">Sort images, video, docs, and voice notes into monthly subfolders</string>
+    <string name="rules_isolate_sent_title">Isolate Sent/ media</string>
+    <string name="rules_isolate_sent_subtitle">Place outgoing Sent/ attachments in a separate subfolder</string>
+    <string name="rules_archive_statuses_title">Archive .Statuses (Copy only)</string>
+    <string name="rules_archive_statuses_subtitle">Copy active status images and videos without deleting originals</string>
+    <string name="rules_flag_duplicates_title">Detect SHA-256 duplicates</string>
+    <string name="rules_flag_duplicates_subtitle">Stage binary-identical duplicate copies to Trash during plan runs</string>
+    <string name="rules_schedule_title">Weekly background organization</string>
+    <string name="rules_schedule_subtitle">Run automatically while battery is not low</string>
+    <string name="rules_storage_header">Hybrid storage &amp; destination</string>
+    <string name="rules_current_mode">Current mode: %1$s</string>
+    <string name="rules_destination_label">Direct destination folder name</string>
+    <string name="rules_add_saf_source">Add SAF Source</string>
+    <string name="rules_saf_target">SAF Target</string>
+    <string name="rules_manage_all_files">Manage All Files Access</string>
+    <string name="rules_appearance_header">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="rules_dynamic_color_title">Wallpaper dynamic color</string>
+    <string name="rules_dynamic_color_subtitle">Adapt colors to Android 12+ wallpaper (Teal fallback on older devices)</string>
+
+    <!-- Operation Journal screen -->
+    <plurals name="journal_empty_dialog_title">
+        <item quantity="one">Delete %1$d staged file?</item>
+        <item quantity="other">Delete %1$d staged files?</item>
+    </plurals>
+    <plurals name="journal_empty_dialog_body">
+        <item quantity="one">Permanently delete %1$d staged file (%2$s). This action cannot be undone.</item>
+        <item quantity="other">Permanently delete %1$d staged files (%2$s). This action cannot be undone.</item>
+    </plurals>
+    <string name="journal_delete_forever">Delete Forever</string>
+    <string name="journal_title">Operation Journal</string>
+    <string name="journal_subtitle">Local Room log of reversible moves and staged Trash</string>
+    <string name="journal_trash_title">Staged Trash</string>
+    <plurals name="journal_trash_stats">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="other">%1$d items · %2$s</item>
+    </plurals>
+    <string name="journal_trash_hint">Staged items stay out of WhatsApp and gallery apps until you confirm deletion.</string>
+    <string name="journal_empty_trash_cta">Empty Staged Trash</string>
+    <string name="journal_empty_title">No organization batches yet</string>
+    <string name="journal_empty_body">Run an organization plan from Overview or Organize to see reversible history here.</string>
+    <string name="journal_status_restored">Restored</string>
+    <string name="journal_status_reversible">Reversible</string>
+    <plurals name="journal_batch_stats">
+        <item quantity="one">%1$d file · %2$s · %3$s</item>
+        <item quantity="other">%1$d files · %2$s · %3$s</item>
+    </plurals>
+    <string name="journal_undo_batch">Undo Batch</string>
+
+    <!-- ViewModel & Worker status messages -->
+    <string name="msg_saved_saf_destination">Saved SAF destination folder</string>
+    <string name="msg_permission_revoked">Storage access was revoked.</string>
+    <string name="msg_scan_failed">Scan failed.</string>
+    <string name="msg_no_queued_files">No matching files queued for organization</string>
+    <string name="msg_no_rule_for_file">No active rule applies to %1$s</string>
+    <plurals name="batch_title_organized_selected">
+        <item quantity="one">Organized %1$d selected file</item>
+        <item quantity="other">Organized %1$d selected files</item>
+    </plurals>
+    <plurals name="batch_title_organized_all">
+        <item quantity="one">Organized %1$d WhatsApp file</item>
+        <item quantity="other">Organized %1$d WhatsApp files</item>
+    </plurals>
+    <plurals name="batch_title_staged_trash">
+        <item quantity="one">Staged %1$d file to Trash</item>
+        <item quantity="other">Staged %1$d files to Trash</item>
+    </plurals>
+    <string name="batch_title_organized_single">Organized %1$s</string>
+    <string name="batch_title_scheduled">Scheduled WhatsApp cleanup</string>
+    <plurals name="msg_staged_many_trash">
+        <item quantity="one">Staged %1$d file to Trash</item>
+        <item quantity="other">Staged %1$d files to Trash</item>
+    </plurals>
+    <string name="msg_stage_many_failed">Failed to stage files</string>
+    <string name="msg_staged_single_trash">Staged %1$s to Trash</string>
+    <string name="msg_stage_single_failed_item">Could not stage %1$s</string>
+    <string name="msg_stage_single_failed">Failed to stage file to Trash</string>
+    <plurals name="msg_moved_partial">
+        <item quantity="one">Moved %1$d file (%2$d skipped)</item>
+        <item quantity="other">Moved %1$d files (%2$d skipped)</item>
+    </plurals>
+    <plurals name="msg_moved_success">
+        <item quantity="one">Moved %1$d file</item>
+        <item quantity="other">Moved %1$d files</item>
+    </plurals>
+    <string name="msg_organization_failed">Organization failed</string>
+    <plurals name="msg_restored_files">
+        <item quantity="one">Restored %1$d file</item>
+        <item quantity="other">Restored %1$d files</item>
+    </plurals>
+    <string name="msg_nothing_restored">Nothing restored (check folder permission)</string>
+    <string name="msg_undo_failed">Undo failed</string>
+    <plurals name="msg_trash_emptied">
+        <item quantity="one">Permanently deleted %1$d staged file</item>
+        <item quantity="other">Permanently deleted %1$d staged files</item>
+    </plurals>
+    <string name="msg_trash_empty_failed">Failed to empty Trash</string>
+    <string name="worker_channel_name">Scheduled cleanup</string>
+    <plurals name="worker_notify_title">
+        <item quantity="one">sorto organized %1$d WhatsApp file</item>
+        <item quantity="other">sorto organized %1$d WhatsApp files</item>
+    </plurals>
+    <string name="worker_notify_body">Open Log to inspect or undo this batch.</string>
 </resources>

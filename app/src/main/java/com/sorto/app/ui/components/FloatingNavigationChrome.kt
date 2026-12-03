@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -102,7 +103,7 @@ fun FloatingPillNavigationDock(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = dest.label,
+                            text = stringResource(dest.labelRes),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             color = contentColor,
@@ -171,7 +172,7 @@ fun SortoNavigationRail(
                         contentDescription = null,
                     )
                 },
-                label = { Text(dest.label) },
+                label = { Text(stringResource(dest.labelRes)) },
                 alwaysShowLabel = true,
             )
         }

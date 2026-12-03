@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -112,12 +113,13 @@ fun SortoApp(
         onPauseOrDispose {}
     }
 
-    LaunchedEffect(uiState.snackbarMessage, uiState.lastUndoableBatchId) {
+    val undoActionLabel = stringResource(R.string.action_undo)
+    LaunchedEffect(uiState.snackbarMessage, uiState.lastUndoableBatchId, undoActionLabel) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
         val undoBatchId = uiState.lastUndoableBatchId
         val result = snackbarHostState.showSnackbar(
             message = message,
-            actionLabel = if (undoBatchId != null) "Undo" else null,
+            actionLabel = if (undoBatchId != null) undoActionLabel else null,
             duration = SnackbarDuration.Short,
         )
         if (result == SnackbarResult.ActionPerformed && undoBatchId != null) {
@@ -165,11 +167,13 @@ fun SortoApp(
         } else {
             R.drawable.ic_search
         }
-        val fabDescription = if (currentDestination == SortoDestination.GRID) {
-            "Organize files"
-        } else {
-            "Scan WhatsApp directory"
-        }
+        val fabDescription = stringResource(
+            if (currentDestination == SortoDestination.GRID) {
+                R.string.fab_desc_organize
+            } else {
+                R.string.fab_desc_scan
+            }
+        )
         val onFabClick: () -> Unit = {
             if (currentDestination == SortoDestination.GRID) {
                 viewModel.executeActivePlan(onlySelected = uiState.selectedIds.isNotEmpty())

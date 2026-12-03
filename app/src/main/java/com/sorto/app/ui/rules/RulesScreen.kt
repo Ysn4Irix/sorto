@@ -28,11 +28,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.sorto.app.R
 import com.sorto.app.core.model.OrganizationRuleConfig
 import com.sorto.app.core.model.ThemePreference
 import com.sorto.app.ui.SortoUiState
+import com.sorto.app.ui.components.accessModeLabelRes
+import com.sorto.app.ui.components.themeLabelRes
 import com.sorto.app.ui.theme.MonoStatTextStyle
 import com.sorto.app.ui.theme.SortoRadii
 
@@ -58,11 +62,11 @@ fun RulesScreen(
         item(key = "header") {
             Column {
                 Text(
-                    text = "Rules & Settings",
+                    text = stringResource(R.string.rules_title),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
-                    text = "Configure how sorto categorizes WhatsApp files and stores output",
+                    text = stringResource(R.string.rules_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -82,44 +86,44 @@ fun RulesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "Organization presets",
+                        text = stringResource(R.string.rules_presets_header),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     RuleSwitchRow(
-                        title = "Group by Category / YYYY-MM",
-                        subtitle = "Sort images, video, docs, and voice notes into monthly subfolders",
+                        title = stringResource(R.string.rules_group_month_title),
+                        subtitle = stringResource(R.string.rules_group_month_subtitle),
                         checked = rules.groupByMonth,
                         onCheckedChange = { checked ->
                             onUpdateRules { it.copy(groupByMonth = checked) }
                         },
                     )
                     RuleSwitchRow(
-                        title = "Isolate Sent/ media",
-                        subtitle = "Place outgoing Sent/ attachments in a separate subfolder",
+                        title = stringResource(R.string.rules_isolate_sent_title),
+                        subtitle = stringResource(R.string.rules_isolate_sent_subtitle),
                         checked = rules.isolateSent,
                         onCheckedChange = { checked ->
                             onUpdateRules { it.copy(isolateSent = checked) }
                         },
                     )
                     RuleSwitchRow(
-                        title = "Archive .Statuses (Copy only)",
-                        subtitle = "Copy active status images and videos without deleting originals",
+                        title = stringResource(R.string.rules_archive_statuses_title),
+                        subtitle = stringResource(R.string.rules_archive_statuses_subtitle),
                         checked = rules.archiveStatuses,
                         onCheckedChange = { checked ->
                             onUpdateRules { it.copy(archiveStatuses = checked) }
                         },
                     )
                     RuleSwitchRow(
-                        title = "Detect SHA-256 duplicates",
-                        subtitle = "Stage binary-identical duplicate copies to Trash during plan runs",
+                        title = stringResource(R.string.rules_flag_duplicates_title),
+                        subtitle = stringResource(R.string.rules_flag_duplicates_subtitle),
                         checked = rules.flagDuplicates,
                         onCheckedChange = { checked ->
                             onUpdateRules { it.copy(flagDuplicates = checked) }
                         },
                     )
                     RuleSwitchRow(
-                        title = "Weekly background organization",
-                        subtitle = "Run automatically while battery is not low",
+                        title = stringResource(R.string.rules_schedule_title),
+                        subtitle = stringResource(R.string.rules_schedule_subtitle),
                         checked = rules.enableBackgroundSchedule,
                         onCheckedChange = onToggleSchedule,
                     )
@@ -140,11 +144,14 @@ fun RulesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "Hybrid storage & destination",
+                        text = stringResource(R.string.rules_storage_header),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = "Current mode: ${uiState.accessMode.name}",
+                        text = stringResource(
+                            R.string.rules_current_mode,
+                            stringResource(accessModeLabelRes(uiState.accessMode)),
+                        ),
                         style = MonoStatTextStyle,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -154,7 +161,7 @@ fun RulesScreen(
                             val clean = next.replace('/', '_').replace('\\', '_').ifBlank { "Sorto" }
                             onUpdateRules { it.copy(destinationFolderName = clean) }
                         },
-                        label = { Text("Direct destination folder name") },
+                        label = { Text(stringResource(R.string.rules_destination_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -169,7 +176,7 @@ fun RulesScreen(
                                 .height(48.dp),
                             shape = RoundedCornerShape(SortoRadii.Lg),
                         ) {
-                            Text("Add SAF Source")
+                            Text(stringResource(R.string.rules_add_saf_source))
                         }
                         FilledTonalButton(
                             onClick = onPickSafDestination,
@@ -178,7 +185,7 @@ fun RulesScreen(
                                 .height(48.dp),
                             shape = RoundedCornerShape(SortoRadii.Lg),
                         ) {
-                            Text("SAF Target")
+                            Text(stringResource(R.string.rules_saf_target))
                         }
                     }
                     OutlinedButton(
@@ -188,7 +195,7 @@ fun RulesScreen(
                             .height(48.dp),
                         shape = RoundedCornerShape(SortoRadii.Lg),
                     ) {
-                        Text("Manage All Files Access")
+                        Text(stringResource(R.string.rules_manage_all_files))
                     }
                 }
             }
@@ -207,7 +214,7 @@ fun RulesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "Appearance",
+                        text = stringResource(R.string.rules_appearance_header),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -220,19 +227,13 @@ fun RulesScreen(
                                     count = ThemePreference.entries.size,
                                 ),
                             ) {
-                                Text(
-                                    when (pref) {
-                                        ThemePreference.SYSTEM -> "System"
-                                        ThemePreference.LIGHT -> "Light"
-                                        ThemePreference.DARK -> "Dark"
-                                    }
-                                )
+                                Text(stringResource(themeLabelRes(pref)))
                             }
                         }
                     }
                     RuleSwitchRow(
-                        title = "Wallpaper dynamic color",
-                        subtitle = "Adapt colors to Android 12+ wallpaper (Teal fallback on older devices)",
+                        title = stringResource(R.string.rules_dynamic_color_title),
+                        subtitle = stringResource(R.string.rules_dynamic_color_subtitle),
                         checked = uiState.useDynamicColor,
                         onCheckedChange = onSetDynamicColor,
                     )

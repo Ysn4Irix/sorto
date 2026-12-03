@@ -25,10 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sorto.app.R
 import com.sorto.app.core.model.StorageAccessMode
 import com.sorto.app.core.model.WhatsAppAccount
+import com.sorto.app.ui.components.accountLabelRes
 import com.sorto.app.ui.theme.MonoStatTextStyle
 import com.sorto.app.ui.theme.SortoRadii
 
@@ -72,11 +74,11 @@ fun OnboardingScreen(
             }
             Column {
                 Text(
-                    text = "sorto",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displaySmall,
                 )
                 Text(
-                    text = "Offline WhatsApp directory organizer",
+                    text = stringResource(R.string.onboarding_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -95,18 +97,18 @@ fun OnboardingScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "How sorto keeps files safe",
+                    text = stringResource(R.string.onboarding_safety_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "100% offline on-device scanning with zero network access. Every organized batch records original paths locally so you can undo moves in one tap.",
+                    text = stringResource(R.string.onboarding_safety_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (installedAccounts.isNotEmpty()) {
-                    val labels = installedAccounts.joinToString(" & ") { it.displayName }
+                    val labels = installedAccounts.map { stringResource(accountLabelRes(it)) }.joinToString(" & ")
                     Text(
-                        text = "Detected installed: $labels",
+                        text = stringResource(R.string.onboarding_detected_accounts, labels),
                         style = MonoStatTextStyle,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -126,11 +128,11 @@ fun OnboardingScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Choose storage access",
+                    text = stringResource(R.string.onboarding_access_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "Use Android's folder picker (SAF) to grant access strictly to Android/media/com.whatsapp, or allow All Files Access for faster bulk organization across WhatsApp and WA Business.",
+                    text = stringResource(R.string.onboarding_access_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -142,7 +144,7 @@ fun OnboardingScreen(
                         .height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Lg),
                 ) {
-                    Text("Select WhatsApp Folder (SAF)")
+                    Text(stringResource(R.string.onboarding_saf_cta))
                 }
                 FilledTonalButton(
                     onClick = onRequestAllFilesAccess,
@@ -151,7 +153,7 @@ fun OnboardingScreen(
                         .height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Lg),
                 ) {
-                    Text("Allow All Files Access (Fast Mode)")
+                    Text(stringResource(R.string.onboarding_all_files_cta))
                 }
             }
         }
@@ -164,7 +166,7 @@ fun OnboardingScreen(
                     .height(48.dp),
                 shape = RoundedCornerShape(SortoRadii.Lg),
             ) {
-                Text("Continue to Overview")
+                Text(stringResource(R.string.onboarding_continue))
             }
         } else {
             TextButton(
@@ -173,7 +175,7 @@ fun OnboardingScreen(
                     .align(Alignment.CenterHorizontally)
                     .height(48.dp),
             ) {
-                Text("Skip for now")
+                Text(stringResource(R.string.onboarding_skip))
             }
         }
     }

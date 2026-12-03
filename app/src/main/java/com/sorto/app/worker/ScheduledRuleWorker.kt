@@ -43,7 +43,7 @@ class ScheduledRuleWorker(
         val summary = container.executor.executePlan(
             plan = plan,
             config = rules,
-            title = "Scheduled WhatsApp cleanup",
+            title = applicationContext.getString(R.string.batch_title_scheduled),
         )
         if (summary.succeededCount > 0) {
             postSummaryNotification(summary.succeededCount)
@@ -62,15 +62,21 @@ class ScheduledRuleWorker(
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Scheduled cleanup",
+            applicationContext.getString(R.string.worker_channel_name),
             NotificationManager.IMPORTANCE_LOW
         )
         manager.createNotificationChannel(channel)
 
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_folder)
-            .setContentTitle("sorto organized $movedCount WhatsApp files")
-            .setContentText("Open History to inspect or undo this batch.")
+            .setContentTitle(
+                applicationContext.resources.getQuantityString(
+                    R.plurals.worker_notify_title,
+                    movedCount,
+                    movedCount,
+                )
+            )
+            .setContentText(applicationContext.getString(R.string.worker_notify_body))
             .setAutoCancel(true)
             .build()
 

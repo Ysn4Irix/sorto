@@ -10,7 +10,7 @@ tasks.register("formatCheck") {
 
     val projectDirFile = layout.projectDirectory.asFile
     doLast {
-        val checkedExtensions = setOf("kt", "kts", "xml", "md", "yml", "yaml", "toml")
+        val checkedExtensions = setOf("kt", "kts", "xml", "md", "yml", "yaml", "toml", "properties", "pro")
         val targetRoots = listOf(
             File(projectDirFile, "app/src"),
             File(projectDirFile, "gradle"),
@@ -20,6 +20,9 @@ tasks.register("formatCheck") {
         val rootFiles = listOf(
             "build.gradle.kts",
             "settings.gradle.kts",
+            "gradle.properties",
+            "app/proguard-rules.pro",
+            ".env.example",
             "AGENTS.md",
             "DESIGN.md",
             "README.md",

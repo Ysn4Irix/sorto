@@ -1,5 +1,7 @@
 package com.sorto.app.ui
 
+import androidx.annotation.StringRes
+import com.sorto.app.R
 import com.sorto.app.core.model.DuplicateGroup
 import com.sorto.app.core.model.MediaCategory
 import com.sorto.app.core.model.MovePlan
@@ -11,26 +13,26 @@ import com.sorto.app.core.model.StorageAccessMode
 import com.sorto.app.core.model.ThemePreference
 import com.sorto.app.core.model.WhatsAppAccount
 
-enum class SortoDestination(val route: String, val label: String) {
-    HOME("home", "Home"),
-    GRID("grid", "Grid"),
-    RULES("rules", "Rules"),
-    JOURNAL("log", "Log"),
+enum class SortoDestination(val route: String, @StringRes val labelRes: Int) {
+    HOME("home", R.string.nav_home),
+    GRID("grid", R.string.nav_grid),
+    RULES("rules", R.string.nav_rules),
+    JOURNAL("log", R.string.nav_log),
 }
 
-enum class CategoryFilter(val label: String) {
-    ALL("All"),
-    IMAGES("Images"),
-    VIDEO("Video"),
-    DOCUMENTS("Docs"),
-    VOICE("Voice"),
-    DUPLICATES("Duplicates"),
+enum class CategoryFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.filter_all),
+    IMAGES(R.string.filter_images),
+    VIDEO(R.string.filter_video),
+    DOCUMENTS(R.string.filter_docs),
+    VOICE(R.string.filter_voice),
+    DUPLICATES(R.string.filter_duplicates),
 }
 
-enum class AccountFilter(val label: String) {
-    ALL("All Accounts"),
-    STANDARD("WhatsApp"),
-    BUSINESS("WA Business"),
+enum class AccountFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.account_all),
+    STANDARD(R.string.account_whatsapp),
+    BUSINESS(R.string.account_business),
 }
 
 sealed interface ScanScreenState {

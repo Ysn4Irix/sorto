@@ -27,10 +27,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.request.ImageRequest
+import com.sorto.app.R
 import com.sorto.app.core.model.MediaCategory
 import com.sorto.app.core.model.ScanEntry
 import com.sorto.app.ui.theme.MonoStatTextStyle
@@ -114,7 +116,11 @@ fun MediaInspectSheet(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "${entry.account.displayName} · ${entry.category.displayName}",
+                            text = stringResource(
+                                R.string.sheet_account_category,
+                                stringResource(accountLabelRes(entry.account)),
+                                stringResource(categoryLabelRes(entry.category)),
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -124,7 +130,11 @@ fun MediaInspectSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "${formatBytes(entry.sizeBytes)} · ${formatShortDate(entry.lastModifiedMillis)}",
+                    text = stringResource(
+                        R.string.sheet_size_date,
+                        formatBytes(entry.sizeBytes),
+                        formatShortDate(entry.lastModifiedMillis),
+                    ),
                     style = MonoStatTextStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -137,7 +147,7 @@ fun MediaInspectSheet(
                 )
                 if (entry.duplicateGroupId != null && !entry.isPrimaryCopy) {
                     Text(
-                        text = "Exact SHA-256 duplicate copy detected",
+                        text = stringResource(R.string.sheet_duplicate_notice),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.tertiary,
                     )
@@ -155,7 +165,7 @@ fun MediaInspectSheet(
                         .height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Lg),
                 ) {
-                    Text("Stage Trash")
+                    Text(stringResource(R.string.sheet_stage_trash))
                 }
                 Button(
                     onClick = { onMoveNow(entry) },
@@ -164,7 +174,7 @@ fun MediaInspectSheet(
                         .height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Lg),
                 ) {
-                    Text("Organize Now")
+                    Text(stringResource(R.string.sheet_organize_now))
                 }
             }
 
@@ -175,7 +185,7 @@ fun MediaInspectSheet(
                     .height(48.dp),
                 shape = RoundedCornerShape(SortoRadii.Lg),
             ) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
 
             Spacer(Modifier.height(12.dp))

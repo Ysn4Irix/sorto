@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,7 +41,6 @@ import coil3.request.ImageRequest
 import com.sorto.app.R
 import com.sorto.app.core.model.MediaCategory
 import com.sorto.app.core.model.ScanEntry
-import com.sorto.app.core.model.StorageAccessMode
 import com.sorto.app.ui.CategoryFilter
 import com.sorto.app.ui.ScanScreenState
 import com.sorto.app.ui.SortoUiState
@@ -48,7 +49,9 @@ import com.sorto.app.ui.components.EmptyScanResultView
 import com.sorto.app.ui.components.ErrorStateView
 import com.sorto.app.ui.components.ScanningStateView
 import com.sorto.app.ui.components.SortoWavyProgressIndicator
+import com.sorto.app.ui.components.accessModeLabelRes
 import com.sorto.app.ui.components.categoryIconRes
+import com.sorto.app.ui.components.categoryLabelRes
 import com.sorto.app.ui.components.formatBytes
 import com.sorto.app.ui.theme.MonoStatTextStyle
 import com.sorto.app.ui.theme.SortoRadii
@@ -128,12 +131,7 @@ fun OverviewScreen(
         (uiState.movePlan.items.size.toFloat() / entries.size.toFloat()).coerceIn(0f, 1f)
     }
 
-    val accessLabel = when (uiState.accessMode) {
-        StorageAccessMode.DIRECT_ALL_FILES -> "Direct Storage"
-        StorageAccessMode.SAF_TREE -> "SAF Tree"
-        StorageAccessMode.MEDIASTORE_ONLY -> "MediaStore"
-        StorageAccessMode.UNAVAILABLE -> "No Access"
-    }
+    val accessLabel = stringResource(accessModeLabelRes(uiState.accessMode))
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -148,11 +146,11 @@ fun OverviewScreen(
             ) {
                 Column {
                     Text(
-                        text = "sorto",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text(
-                        text = "$accessLabel · ${entries.size} files indexed",
+                        text = pluralStringResource(R.plurals.overview_header_meta, entries.size, accessLabel, entries.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -162,7 +160,7 @@ fun OverviewScreen(
                     modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Lg),
                 ) {
-                    Text("Rescan")
+                    Text(stringResource(R.string.overview_rescan))
                 }
             }
         }
@@ -187,7 +185,7 @@ fun OverviewScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Detected WhatsApp storage",
+                                text = stringResource(R.string.overview_storage_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -197,7 +195,11 @@ fun OverviewScreen(
                             )
                         }
                         Text(
-                            text = "${uiState.movePlan.items.size} queued",
+                            text = pluralStringResource(
+                                R.plurals.overview_queued_count,
+                                uiState.movePlan.items.size,
+                                uiState.movePlan.items.size,
+                            ),
                             style = MonoStatTextStyle,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -211,7 +213,12 @@ fun OverviewScreen(
                     )
 
                     Text(
-                        text = "Ready to organize ${formatBytes(uiState.movePlan.totalBytes)} across ${uiState.movePlan.items.size} rule matches",
+                        text = pluralStringResource(
+                            R.plurals.overview_queued_summary,
+                            uiState.movePlan.items.size,
+                            formatBytes(uiState.movePlan.totalBytes),
+                            uiState.movePlan.items.size,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -251,11 +258,15 @@ fun OverviewScreen(
                         )
                         Column {
                             Text(
-                                text = "Images",
+                                text = stringResource(R.string.category_images),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
-                                text = "${formatBytes(imageEntries.sumOf { it.sizeBytes })} · ${imageEntries.size}",
+                                text = stringResource(
+                                    R.string.overview_images_meta,
+                                    formatBytes(imageEntries.sumOf { it.sizeBytes }),
+                                    imageEntries.size,
+                                ),
                                 style = MonoStatTextStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -309,7 +320,7 @@ fun OverviewScreen(
                             }
                             Column {
                                 Text(
-                                    text = "Duplicates",
+                                    text = stringResource(R.string.filter_duplicates),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 )
@@ -358,7 +369,7 @@ fun OverviewScreen(
                             }
                             Column {
                                 Text(
-                                    text = "Voice & Audio",
+                                    text = stringResource(R.string.overview_voice_audio_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     maxLines = 1,
@@ -422,11 +433,11 @@ fun OverviewScreen(
                         }
                         Column {
                             Text(
-                                text = category.displayName,
+                                text = stringResource(categoryLabelRes(category)),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
-                                text = "${list.size} items",
+                                text = pluralStringResource(R.plurals.overview_category_items, list.size, list.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

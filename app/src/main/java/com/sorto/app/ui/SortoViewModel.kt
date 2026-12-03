@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.sorto.app.R
 import com.sorto.app.SortoApplication
 import com.sorto.app.core.model.MovePlan
 import com.sorto.app.core.model.OrganizationRuleConfig
@@ -144,7 +145,7 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 app.contentResolver.takePersistableUriPermission(uri, flags)
             }
             container.settingsRepository.setSafDestinationTreeUri(uri.toString())
-            showSnackbar("Saved SAF destination folder")
+            showSnackbar(app.getString(R.string.msg_saved_saf_destination))
         }
     }
 
@@ -158,7 +159,9 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
         activeScanJob?.cancel()
         activeScanJob = viewModelScope.launch {
             val rules = _uiState.value.rules
-            _uiState.update { it.copy(scanState = ScanScreenState.Scanning(0, "Starting scan")) }
+            _uiState.update {
+                it.copy(scanState = ScanScreenState.Scanning(0, app.getString(R.string.state_scanning_starting)))
+            }
             try {
                 val snapshot = container.scanner.runScan(
                     detectDuplicates = rules.flagDuplicates,
@@ -189,7 +192,7 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         scanState = ScanScreenState.Error(
-                            message = ex.message ?: "Storage access was revoked.",
+                            message = ex.message ?: app.getString(R.string.msg_permission_revoked),
                             isPermissionRevoked = true,
                         )
                     )
@@ -198,7 +201,7 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         scanState = ScanScreenState.Error(
-                            message = ex.message ?: "Scan failed.",
+                            message = ex.message ?: app.getString(R.string.msg_scan_failed),
                             isPermissionRevoked = false,
                         )
                     )
@@ -257,23 +260,27 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
             state.movePlan.items
         }
         if (targetItems.isEmpty()) {
-            showSnackbar("No matching files queued for organization")
+            showSnackbar(app.getString(R.string.msg_no_queued_files))
             return
         }
         runPlanExecution(
             plan = MovePlan(targetItems),
-            title = if (onlySelected) "Organized ${targetItems.size} selected files" else "Organized ${targetItems.size} WhatsApp files",
+            title = if (onlySelected) {
+                app.resources.getQuantityString(R.plurals.batch_title_organized_selected, targetItems.size, targetItems.size)
+            } else {
+                app.resources.getQuantityString(R.plurals.batch_title_organized_all, targetItems.size, targetItems.size)
+            },
         )
     }
 
     fun moveSingleEntry(entry: ScanEntry) {
         val singlePlan = RuleEngine.buildPlan(listOf(entry), _uiState.value.rules)
         if (singlePlan.items.isEmpty()) {
-            showSnackbar("No active rule applies to ${entry.name}")
+            showSnackbar(app.getString(R.string.msg_no_rule_for_file, entry.name))
             return
         }
         inspectEntry(null)
-        runPlanExecution(singlePlan, title = "Organized ${entry.name}")
+        runPlanExecution(singlePlan, title = app.getString(R.string.batch_title_organized_single, entry.name))
     }
 
     fun stageSelectedToTrash() {
@@ -283,20 +290,29 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _uiState.update { it.copy(isExecutingOperation = true) }
             try {
-                val summary = container.executor.stageToTrash(selected, state.rules)
+                val batchTitle = app.resources.getQuantityString(
+                    R.plurals.batch_title_staged_trash,
+                    selected.size,
+                    selected.size,
+                )
+                val summary = container.executor.stageToTrash(selected, state.rules, batchTitle)
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
                         selectedIds = emptySet(),
                         lastUndoableBatchId = summary.batchId,
-                        snackbarMessage = "Staged ${summary.succeededCount} files to Trash",
+                        snackbarMessage = app.resources.getQuantityString(
+                            R.plurals.msg_staged_many_trash,
+                            summary.succeededCount,
+                            summary.succeededCount,
+                        ),
                     )
                 }
             } catch (ex: Exception) {
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
-                        snackbarMessage = ex.message ?: "Failed to stage files",
+                        snackbarMessage = ex.message ?: app.getString(R.string.msg_stage_many_failed),
                     )
                 }
             }
@@ -308,15 +324,16 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _uiState.update { it.copy(isExecutingOperation = true) }
             try {
-                val summary = container.executor.stageToTrash(listOf(entry), _uiState.value.rules)
+                val batchTitle = app.resources.getQuantityString(R.plurals.batch_title_staged_trash, 1, 1)
+                val summary = container.executor.stageToTrash(listOf(entry), _uiState.value.rules, batchTitle)
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
                         lastUndoableBatchId = if (summary.succeededCount > 0) summary.batchId else null,
                         snackbarMessage = if (summary.succeededCount > 0) {
-                            "Staged ${entry.name} to Trash"
+                            app.getString(R.string.msg_staged_single_trash, entry.name)
                         } else {
-                            "Could not stage ${entry.name}"
+                            app.getString(R.string.msg_stage_single_failed_item, entry.name)
                         },
                     )
                 }
@@ -324,7 +341,7 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
-                        snackbarMessage = ex.message ?: "Failed to stage file to Trash",
+                        snackbarMessage = ex.message ?: app.getString(R.string.msg_stage_single_failed),
                     )
                 }
             }
@@ -337,9 +354,18 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val summary = container.executor.executePlan(plan, _uiState.value.rules, title)
                 val msg = if (summary.failedCount > 0) {
-                    "Moved ${summary.succeededCount} files (${summary.failedCount} skipped)"
+                    app.resources.getQuantityString(
+                        R.plurals.msg_moved_partial,
+                        summary.succeededCount,
+                        summary.succeededCount,
+                        summary.failedCount,
+                    )
                 } else {
-                    "Moved ${summary.succeededCount} files"
+                    app.resources.getQuantityString(
+                        R.plurals.msg_moved_success,
+                        summary.succeededCount,
+                        summary.succeededCount,
+                    )
                 }
                 _uiState.update {
                     it.copy(
@@ -353,7 +379,7 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
-                        snackbarMessage = ex.message ?: "Organization failed",
+                        snackbarMessage = ex.message ?: app.getString(R.string.msg_organization_failed),
                     )
                 }
             }
@@ -369,7 +395,11 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         isExecutingOperation = false,
                         lastUndoableBatchId = null,
-                        snackbarMessage = if (restored > 0) "Restored $restored files" else "Nothing restored (check folder permission)",
+                        snackbarMessage = if (restored > 0) {
+                            app.resources.getQuantityString(R.plurals.msg_restored_files, restored, restored)
+                        } else {
+                            app.getString(R.string.msg_nothing_restored)
+                        },
                     )
                 }
                 if (restored > 0) {
@@ -379,7 +409,7 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
-                        snackbarMessage = ex.message ?: "Undo failed",
+                        snackbarMessage = ex.message ?: app.getString(R.string.msg_undo_failed),
                     )
                 }
             }
@@ -394,14 +424,14 @@ class SortoViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
-                        snackbarMessage = "Permanently deleted $deleted staged files",
+                        snackbarMessage = app.resources.getQuantityString(R.plurals.msg_trash_emptied, deleted, deleted),
                     )
                 }
             } catch (ex: Exception) {
                 _uiState.update {
                     it.copy(
                         isExecutingOperation = false,
-                        snackbarMessage = ex.message ?: "Failed to empty Trash",
+                        snackbarMessage = ex.message ?: app.getString(R.string.msg_trash_empty_failed),
                     )
                 }
             }

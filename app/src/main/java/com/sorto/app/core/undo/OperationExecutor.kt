@@ -148,6 +148,7 @@ class OperationExecutor(
     suspend fun stageToTrash(
         entries: List<ScanEntry>,
         config: OrganizationRuleConfig,
+        title: String = "Staged ${entries.size} files to Trash",
     ): ExecutionSummary {
         val plan = MovePlan(
             entries.map { entry ->
@@ -160,7 +161,7 @@ class OperationExecutor(
                 )
             }
         )
-        return executePlan(plan, config, title = "Staged ${entries.size} files to Trash")
+        return executePlan(plan, config, title = title)
     }
 
     suspend fun undoBatch(batchId: String): Int = withContext(Dispatchers.IO) {

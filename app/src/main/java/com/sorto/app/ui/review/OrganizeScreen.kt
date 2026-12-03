@@ -49,6 +49,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,10 +92,15 @@ fun OrganizeScreen(
     if (showTrashConfirm) {
         AlertDialog(
             onDismissRequest = { showTrashConfirm = false },
-            title = { Text("Stage selected files to Trash?") },
+            title = { Text(stringResource(R.string.organize_trash_dialog_title)) },
             text = {
                 Text(
-                    "Move ${uiState.selectedIds.size} selected files into Sorto/.trash. You can restore them anytime from the Log tab before emptying trash."
+                    pluralStringResource(
+                        R.plurals.organize_trash_dialog_body,
+                        uiState.selectedIds.size,
+                        uiState.selectedIds.size,
+                        uiState.rules.destinationFolderName,
+                    )
                 )
             },
             confirmButton = {
@@ -104,7 +111,7 @@ fun OrganizeScreen(
                     },
                     modifier = Modifier.height(48.dp),
                 ) {
-                    Text("Stage to Trash")
+                    Text(stringResource(R.string.organize_stage_to_trash))
                 }
             },
             dismissButton = {
@@ -112,7 +119,7 @@ fun OrganizeScreen(
                     onClick = { showTrashConfirm = false },
                     modifier = Modifier.height(48.dp),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
@@ -135,11 +142,16 @@ fun OrganizeScreen(
         ) {
             Column {
                 Text(
-                    text = "Organize",
+                    text = stringResource(R.string.organize_title),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
-                    text = "${filtered.size} items · ${uiState.movePlan.items.size} queued",
+                    text = pluralStringResource(
+                        R.plurals.organize_subtitle,
+                        filtered.size,
+                        filtered.size,
+                        uiState.movePlan.items.size,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -150,14 +162,14 @@ fun OrganizeScreen(
                     onClick = { onToggleDiffView(false) },
                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                 ) {
-                    Text("Grid")
+                    Text(stringResource(R.string.organize_mode_grid))
                 }
                 SegmentedButton(
                     selected = uiState.showDiffView,
                     onClick = { onToggleDiffView(true) },
                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                 ) {
-                    Text("Diff")
+                    Text(stringResource(R.string.organize_mode_diff))
                 }
             }
         }
@@ -176,7 +188,7 @@ fun OrganizeScreen(
                 FilterChip(
                     selected = uiState.activeAccountFilter == acc,
                     onClick = { onSelectAccount(acc) },
-                    label = { Text(acc.label) },
+                    label = { Text(stringResource(acc.labelRes)) },
                 )
             }
         }
@@ -193,7 +205,7 @@ fun OrganizeScreen(
                 FilterChip(
                     selected = uiState.activeCategoryFilter == cat,
                     onClick = { onSelectCategory(cat) },
-                    label = { Text(cat.label) },
+                    label = { Text(stringResource(cat.labelRes)) },
                 )
             }
         }
@@ -212,7 +224,7 @@ fun OrganizeScreen(
                     modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Md),
                 ) {
-                    Text("Clear (${uiState.selectedIds.size})")
+                    Text(stringResource(R.string.organize_clear_count, uiState.selectedIds.size))
                 }
                 FilledTonalButton(
                     onClick = { showTrashConfirm = true },
@@ -220,7 +232,7 @@ fun OrganizeScreen(
                     modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Md),
                 ) {
-                    Text("Trash")
+                    Text(stringResource(R.string.organize_trash))
                 }
                 Button(
                     onClick = { onExecutePlan(true) },
@@ -230,7 +242,7 @@ fun OrganizeScreen(
                         .height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Md),
                 ) {
-                    Text("Move Selected")
+                    Text(stringResource(R.string.organize_move_selected))
                 }
             } else {
                 FilledTonalButton(
@@ -239,7 +251,7 @@ fun OrganizeScreen(
                     modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Md),
                 ) {
-                    Text("Select All")
+                    Text(stringResource(R.string.organize_select_all))
                 }
                 Button(
                     onClick = { onExecutePlan(false) },
@@ -249,7 +261,7 @@ fun OrganizeScreen(
                         .height(48.dp),
                     shape = RoundedCornerShape(SortoRadii.Md),
                 ) {
-                    Text("Organize All (${uiState.movePlan.items.size})")
+                    Text(stringResource(R.string.organize_all_count, uiState.movePlan.items.size))
                 }
             }
         }
@@ -368,7 +380,7 @@ private fun MediaThumbnailGrid(
                         if (isSelected) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_check),
-                                contentDescription = "Selected",
+                                contentDescription = stringResource(R.string.label_selected),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.padding(4.dp),
                             )
@@ -385,7 +397,7 @@ private fun MediaThumbnailGrid(
                             .padding(6.dp),
                     ) {
                         Text(
-                            text = "Duplicate",
+                            text = stringResource(R.string.organize_duplicate_badge),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -446,14 +458,19 @@ private fun DiffPreviewList(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "From: ${planned.entry.relativePath}",
+                            text = stringResource(R.string.organize_diff_from, planned.entry.relativePath),
                             style = MonoStatTextStyle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "To: $destinationRoot/${planned.targetRelativeDir}/${planned.targetFileName}",
+                            text = stringResource(
+                                R.string.organize_diff_to,
+                                destinationRoot,
+                                planned.targetRelativeDir,
+                                planned.targetFileName,
+                            ),
                             style = MonoStatTextStyle,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,

@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sorto.app.R
@@ -55,13 +57,17 @@ fun ScanningStateView(
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Scanning WhatsApp directories",
+            text = stringResource(R.string.state_scanning_title),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = if (currentFolder.isBlank()) "Preparing directory index" else "Inspecting $currentFolder",
+            text = if (currentFolder.isBlank()) {
+                stringResource(R.string.state_scanning_preparing)
+            } else {
+                stringResource(R.string.state_scanning_folder, currentFolder)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -74,7 +80,7 @@ fun ScanningStateView(
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "$visitedCount files inspected",
+            text = pluralStringResource(R.plurals.state_scanning_count, visitedCount, visitedCount),
             style = MonoStatTextStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -84,7 +90,7 @@ fun ScanningStateView(
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text("Cancel Scan")
+            Text(stringResource(R.string.state_cancel_scan))
         }
     }
 }
@@ -117,13 +123,13 @@ fun EmptyPermissionView(
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "No WhatsApp folder granted",
+            text = stringResource(R.string.state_empty_permission_title),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Select your WhatsApp or WA Business directory via Android folder picker, or allow All Files Access for direct scanning.",
+            text = stringResource(R.string.state_empty_permission_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -136,7 +142,7 @@ fun EmptyPermissionView(
                 .height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text("Select WhatsApp Folder")
+            Text(stringResource(R.string.state_select_saf_folder))
         }
         Spacer(Modifier.height(12.dp))
         FilledTonalButton(
@@ -146,7 +152,7 @@ fun EmptyPermissionView(
                 .height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text("Allow All Files Access")
+            Text(stringResource(R.string.state_allow_all_files))
         }
     }
 }
@@ -165,13 +171,13 @@ fun EmptyScanResultView(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "No WhatsApp media found",
+            text = stringResource(R.string.state_empty_media_title),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "The granted folder contains no supported WhatsApp images, videos, documents, or voice notes.",
+            text = stringResource(R.string.state_empty_media_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -182,7 +188,7 @@ fun EmptyScanResultView(
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text("Scan Again")
+            Text(stringResource(R.string.state_scan_again))
         }
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
@@ -190,7 +196,7 @@ fun EmptyScanResultView(
             modifier = Modifier.height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text("Pick Different Folder")
+            Text(stringResource(R.string.state_pick_different_folder))
         }
     }
 }
@@ -226,7 +232,9 @@ fun ErrorStateView(
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            text = if (isPermissionRevoked) "Folder access needs renewal" else "Scan could not complete",
+            text = stringResource(
+                if (isPermissionRevoked) R.string.state_error_revoked_title else R.string.state_error_generic_title
+            ),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
@@ -245,7 +253,7 @@ fun ErrorStateView(
                 .height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text(if (isPermissionRevoked) "Re-grant SAF Folder" else "Retry Scan")
+            Text(stringResource(if (isPermissionRevoked) R.string.state_regrant_saf else R.string.state_retry_scan))
         }
         Spacer(Modifier.height(12.dp))
         FilledTonalButton(
@@ -255,7 +263,7 @@ fun ErrorStateView(
                 .height(48.dp),
             shape = RoundedCornerShape(SortoRadii.Lg),
         ) {
-            Text("Enable All Files Access")
+            Text(stringResource(R.string.state_enable_all_files))
         }
     }
 }

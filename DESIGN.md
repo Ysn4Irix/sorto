@@ -165,7 +165,7 @@ components:
 
 - **Audience:** Android smartphone users managing cluttered WhatsApp and WhatsApp Business storage directories who want clear visual grouping and reversible sorting without cloud dependencies.
 - **Liveliness Dials:** `ENERGY 2` (balanced, friendly native utility), `RHYTHM 2` (expressive hero progress card + asymmetric 2-column Bento mosaic + clean rule/journal rows), `MOTION 2` (expressive Compose animations, container motion, and predictive back support, disabled when system `ANIMATOR_DURATION_SCALE == 0`).
-- **Compose Library Foundation:** `androidx.compose.material3` (Compose BOM `2026.03.00`, Material 3 + Adaptive), `com.materialkolor:material-kolor:4.1.1` (seed fallback), `me.saket.telephoto:zoomable-image-coil3` (pinch-to-zoom media preview), custom `SortoWavyProgressIndicator`, and **Material Symbols** vector drawables.
+- **Compose Library Foundation:** `androidx.compose.material3` (Compose BOM `2026.03.00`, Material 3), `com.materialkolor:material-kolor:4.1.1` (seed fallback), `me.saket.telephoto:zoomable-image-coil3` (pinch-to-zoom media preview), custom `SortoWavyProgressIndicator`, and **Material Symbols** vector drawables.
 
 ## Colors
 

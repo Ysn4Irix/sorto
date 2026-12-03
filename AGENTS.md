@@ -67,7 +67,7 @@ Local commits and local repository maintenance need no approval. These need expl
 - **Package manager:** Gradle Wrapper (`.\gradlew.bat`) with Version Catalog (`gradle/libs.versions.toml`); Android SDK under `local.properties` (`C:\Android`)
 - **Commands:** install `.\gradlew.bat dependencies` · dev `.\gradlew.bat installDebug` · test `.\gradlew.bat testDebugUnitTest` · lint `.\gradlew.bat lintDebug` · typecheck `.\gradlew.bat compileDebugKotlin` · format `.\gradlew.bat formatCheck` · build `.\gradlew.bat assembleDebug` / `.\gradlew.bat assembleRelease`
 - **Environment:** placeholders documented in `.env.example` (zero network secrets required; untracked `local.properties` points to Android SDK and optional `.env` holds local overrides)
-- **Key directories:** `app/src/main/java/com/sorto/app/` (`core/model`, `core/storage`, `core/scanner`, `core/data`, `core/undo`, `worker`, `di`, `ui/`), `app/src/test/java/com/sorto/app/`, `gradle/`, `docs/`
+- **Key directories:** `app/src/main/java/com/sorto/app/` (`core/model`, `core/storage`, `core/scanner`, `core/data`, `core/undo`, `worker`, `di`, `ui/`), `app/src/test/java/com/sorto/app/`, `gradle/`, `docs/`, `.github/workflows/`
 - **Deployment target:** Android 10 to Android 15 devices (`minSdk = 29`, `targetSdk = 35`) via minified R8 release APK (`app/build/outputs/apk/release/`)
 - **Dev OS / shell:** Windows · PowerShell (follow AG Kit `powershell-windows` conventions; avoid bash-only syntax in scripts and docs unless CI runs it)
 <!-- ag-init:rule:project-profile:end -->
@@ -97,7 +97,7 @@ When instructions conflict, apply the first that matches:
 - **Design direction (reconciles AG Kit `design-rules` with antislop R-37).** See the Design Direction Protocol below.
 - **Badges (tightens antislop R-09).** See § 7. This project allows fewer badges than antislop does.
 - **File locations (extends § 11).** See the File Locations table below.
-- **Final checks.** AG Kit `checklist.py` is required before a release or deploy, or when the user asks for final checks. For everyday tasks, the project's own checks (see § Project Profile) are enough.
+- **Final checks.** AG Kit `checklist.py` is required before a release or deploy, or when the user asks for final checks (`--skip-runtime` when no hosted web URL applies). For everyday tasks, the project's own checks (see § Project Profile) are enough.
 
 ### Intake Protocol
 
@@ -112,14 +112,14 @@ When instructions conflict, apply the first that matches:
 
 - `DESIGN.md` at the project root is the single source of truth for visual direction. Read it before any UI work and build against its tokens.
 - If it is missing and net-new UI is requested: ask for direction in the intake (audience, mood/energy, brand constraints, references). Then draft `DESIGN.md` from the answers using AG Kit's `design-spec` skill, and confirm it with the user before building screens.
-- If the user cannot be asked or declines to give direction: create `DESIGN.md` with `Status: draft without direction` and dials `ENERGY 1 / RHYTHM 1 / MOTION 1`, and label the UI output as a draft (antislop R-37). Never present AI-inferred direction as the owner's direction.
+- If the user cannot be asked or declines to give direction: create `DESIGN.md` with `status: draft without direction` and dials `ENERGY 1 / RHYTHM 1 / MOTION 1`, and label the UI output as a draft (antislop R-37). Never present AI-inferred direction as the owner's direction.
 - If `DESIGN.md` asks for a pattern that antislop names as slop, follow antislop R-37's conflict step: name the element and the rule, ask, and record the answer in `DESIGN.md`.
 
 ### File Locations
 
 | Artifact | Location |
 |---|---|
-| Root files that tools require | `README.md`, `AGENTS.md`, `CHANGELOG.md`, `DESIGN.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODEBASE.md` (if used) |
+| Root files that tools require | `README.md`, `AGENTS.md`, `CHANGELOG.md`, `DESIGN.md`, `SECURITY.md` (and optional `LICENSE`, `CONTRIBUTING.md`, `CODEBASE.md` when used) |
 | AG Kit task plans (`{task-slug}.md`) | `docs/plans/` |
 | antislop audit reports | `anti-slop/` (the tool's fixed path; leave it there) |
 | Durable agent memory (conventions, decisions, preferences) | `.agents/memory/` via `/remember`; do not duplicate it in `docs/` |
@@ -171,7 +171,7 @@ Keep AG Kit's agent/skill announcement and the antislop mode notice to one line 
 - Add or update tests whenever behavior changes. Cover boundaries, invalid input, failure paths, and permissions.
 - Run the project's test, lint, typecheck, format, and build commands (see Project Profile) that apply to the change.
 - For UI work, also run the antislop Delivery Gate, including the element-by-element click-through evidence (R-35).
-- Before a release or deploy, also run `python .agents/scripts/checklist.py .`. If Python 3.10+ is unavailable, say so.
+- Before a release or deploy, also run `python .agents/scripts/checklist.py .` (pass `--skip-runtime` when no hosted web URL applies). If Python 3.10+ is unavailable, say so.
 - Never weaken, skip, or delete tests or checks to get a pass. Never claim a check passed unless it ran and passed. If a check was not run, say which one and why. A successful build alone is not verification.
 
 ## 6. Security & Privacy
