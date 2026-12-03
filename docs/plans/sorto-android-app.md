@@ -104,7 +104,7 @@ sorto/
 
 ### Phase 1: Design Lock (Hard Gate Before UI)
 
-- [ ] **T1: Confirm `DESIGN.md` (Material You Expressive)**
+- [x] **T1: Confirm `DESIGN.md` (Material You Expressive)**
   - **Agent / Skills:** `@project-planner` + `@design-spec` + `@mobile-design` + `@antislop`
   - **Priority:** P0 (Gate before UI implementation)
   - **Dependencies:** Concept 2 approved (completed); user confirms drafted [DESIGN.md](file:///c:/Users/lenovo/Desktop/Projects/antigravity/sorto/DESIGN.md)
@@ -114,7 +114,7 @@ sorto/
 
 ### Phase 2: Project Scaffold & Storage Foundation
 
-- [ ] **T2: Initialize Android Gradle Project & `AGENTS.md` Profile**
+- [x] **T2: Initialize Android Gradle Project & `AGENTS.md` Profile**
   - **Agent / Skills:** `@mobile-developer` + `@clean-code`
   - **Priority:** P0
   - **Dependencies:** None (can start once plan is approved)
@@ -122,7 +122,7 @@ sorto/
   - **OUTPUT:** `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `app/build.gradle.kts` (R8 enabled for release), `AndroidManifest.xml` (no `INTERNET` permission), `SortoApplication.kt`, `AppContainer.kt`, updated Project Profile in `AGENTS.md`
   - **VERIFY:** `./gradlew assembleDebug` succeeds cleanly with zero `INTERNET` permission in merged manifest
 
-- [ ] **T3: Implement Hybrid Storage Engine (`SAF` + `Direct File`)**
+- [x] **T3: Implement Hybrid Storage Engine (`SAF` + `Direct File`)**
   - **Agent / Skills:** `@mobile-developer` + `@clean-code`
   - **Priority:** P0
   - **Dependencies:** T2
@@ -132,7 +132,7 @@ sorto/
 
 ### Phase 3: Scanning, Classification, Rules & Undo Core
 
-- [ ] **T4: Build Directory Scanner, Classifier & Duplicate Detector**
+- [x] **T4: Build Directory Scanner, Classifier & Duplicate Detector**
   - **Agent / Skills:** `@mobile-developer` + `@clean-code`
   - **Priority:** P0
   - **Dependencies:** T3
@@ -140,7 +140,7 @@ sorto/
   - **OUTPUT:** `DirectoryScanner` (streaming Flow with progress & cancellation), `CategoryClassifier` (Images, Video, Docs, Audio, Voice Notes, GIFs, Stickers, `.Statuses`, `Sent/` flag), `DuplicateHasher` (size grouping -> 16KB head/tail partial hash -> full SHA-256)
   - **VERIFY:** Unit tests with synthetic WhatsApp directory trees verify classification accuracy, duplicate grouping with zero false positives, and cancellation cleanup
 
-- [ ] **T5: Build Room Index, Rule Engine & Reversible Operation Journal**
+- [x] **T5: Build Room Index, Rule Engine & Reversible Operation Journal**
   - **Agent / Skills:** `@mobile-developer` + `@clean-code`
   - **Priority:** P0
   - **Dependencies:** T4
@@ -150,7 +150,7 @@ sorto/
 
 ### Phase 4: Theme, Navigation & UI Implementation
 
-- [ ] **T6: Implement `DESIGN.md` Theme & Floating Adaptive Shell**
+- [x] **T6: Implement `DESIGN.md` Theme & Floating Adaptive Shell**
   - **Agent / Skills:** `@mobile-developer` + `@mobile-design` + `@antislop` + `@antislop-ui` + `@antislop-human`
   - **Priority:** P1
   - **Dependencies:** T1, T2
@@ -158,7 +158,7 @@ sorto/
   - **OUTPUT:** `ui/theme/` (`Color.kt`, `Type.kt`, `Shape.kt`, `Theme.kt` with Android 12+ `dynamicColorScheme` + MaterialKolor `#0B6B63`/`#8F4E00` fallback + `MaterialExpressiveTheme`), `SortoNavHost` with predictive back, detached bottom floating pill toolbar + squircle FAB on phones and `NavigationRail` + `ListDetailPaneScaffold` on tablets
   - **VERIFY:** Preview renders in Light & Dark modes at `1.0x` and `2.0x` font scale with zero text clipping, `>= 48dp` targets, and no toolbar occlusion over scrollable lists
 
-- [ ] **T7: Implement Onboarding & Hybrid Storage Permission Flow**
+- [x] **T7: Implement Onboarding & Hybrid Storage Permission Flow**
   - **Agent / Skills:** `@mobile-developer` + `@mobile-design` + `@antislop-copywriting` + `@antislop-human`
   - **Priority:** P1
   - **Dependencies:** T3, T6
@@ -166,7 +166,7 @@ sorto/
   - **OUTPUT:** Onboarding / Grant Access screen supporting one-tap folder picking via `ACTION_OPEN_DOCUMENT_TREE` (with deep-link hints to `Android/media/com.whatsapp`) plus optional All Files Access toggle, with clear empty/error states if WhatsApp is not installed
   - **VERIFY:** UI tests cover granted, denied, permanently denied, and missing-directory recovery flows
 
-- [ ] **T8: Implement Core Screens (Bento Overview, Media Grid & Diff Queue, Rules, Undo Journal)**
+- [x] **T8: Implement Core Screens (Bento Overview, Media Grid & Diff Queue, Rules, Undo Journal)**
   - **Agent / Skills:** `@mobile-developer` + `@mobile-design` + `@antislop` + `@antislop-ui` + `@antislop-layoutmobile`
   - **Priority:** P1
   - **Dependencies:** T5, T6, T7
@@ -180,7 +180,7 @@ sorto/
 
 ### Phase 5: Optional Background Rules & Hardening
 
-- [ ] **T9: Implement Optional Opt-In `WorkManager` Scheduler**
+- [x] **T9: Implement Optional Opt-In `WorkManager` Scheduler**
   - **Agent / Skills:** `@mobile-developer` + `@clean-code`
   - **Priority:** P2
   - **Dependencies:** T5, T8
@@ -192,16 +192,16 @@ sorto/
 
 ## Phase X: Final Verification
 
-- [ ] **X1: Automated Build, Lint & Tests**
+- [x] **X1: Automated Build, Lint & Tests**
   - `./gradlew testDebugUnitTest`
   - `./gradlew lintDebug`
   - `./gradlew assembleDebug` and `./gradlew assembleRelease` (verify release APK size < 8 MB)
   - Verify merged `AndroidManifest.xml` contains no `INTERNET` permission
-- [ ] **X2: Android UX, Accessibility & Runtime Verification**
+- [ ] **X2: Android UX, Accessibility & Runtime Verification** (0 physical devices / 0 AVDs attached on host; Robolectric Compose UI + 200% font scale tests verified locally)
   - `python .agents/skills/mobile-design/scripts/mobile_audit.py .`
   - Emulator / device verification via `adb` (`android` CLI): launch app, grant SAF / All Files Access, run scan, inspect dry-run diff, move batch, trigger Undo, verify files restored
   - Verify Dark & Light modes, 200% font scaling, TalkBack traversal, `>= 48dp` touch targets, and predictive back gesture
-- [ ] **X3: `antislop` Delivery Gate & Documentation Sync**
+- [x] **X3: `antislop` Delivery Gate & Documentation Sync**
   - Record element-by-element click-through verification evidence (R-35) across all interactive controls and themes
   - Verify `DESIGN.md` token compliance and zero `antislop` violations
   - Run `python .agents/scripts/checklist.py .` if requested or before release

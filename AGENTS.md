@@ -62,13 +62,13 @@ Local commits and local repository maintenance need no approval. These need expl
 
 <!-- Fill in during project setup. Keep it accurate when commands or the stack change. Detect values from the repository; never guess. -->
 
-- **Purpose:** TBD
-- **Stack / runtime:** TBD
-- **Package manager:** TBD (use only this one; never mix lockfiles)
-- **Commands:** install `TBD` · dev `TBD` · test `TBD` · lint `TBD` · typecheck `TBD` · format `TBD` · build `TBD`
-- **Environment:** variables are documented in `.env.example`; real values live in an untracked `.env`
-- **Key directories:** TBD
-- **Deployment target:** TBD
+- **Purpose:** Lightweight, 100% offline Android utility (`com.sorto.app`) to scan, classify, deduplicate, and organize WhatsApp and WhatsApp Business directories.
+- **Stack / runtime:** Kotlin `2.4.21` · Jetpack Compose (BOM `2026.03.00`, Material 3) · AGP `9.5.3` · Gradle `9.6.1` · `minSdk = 29`, `targetSdk = 35`, `compileSdk = 36` · Room `2.8.5` (KSP `2.3.12`) · DataStore `1.3.0` · WorkManager `2.12.0` · Coil 3 (`3.5.0`) · Telephoto (`0.19.0`) · MaterialKolor (`4.1.1`)
+- **Package manager:** Gradle Wrapper (`.\gradlew.bat`) with Version Catalog (`gradle/libs.versions.toml`); Android SDK under `local.properties` (`C:\Android`)
+- **Commands:** install `.\gradlew.bat dependencies` · dev `.\gradlew.bat installDebug` · test `.\gradlew.bat testDebugUnitTest` · lint `.\gradlew.bat lintDebug` · typecheck `.\gradlew.bat compileDebugKotlin` · format `N/A` · build `.\gradlew.bat assembleDebug` / `.\gradlew.bat assembleRelease`
+- **Environment:** No network secrets or `.env` required (zero `INTERNET` permission); machine-local `local.properties` points to Android SDK and stays untracked
+- **Key directories:** `app/src/main/java/com/sorto/app/` (`core/model`, `core/storage`, `core/scanner`, `core/data`, `core/undo`, `worker`, `di`, `ui/`), `app/src/test/java/com/sorto/app/`, `gradle/`, `docs/`
+- **Deployment target:** Android 10 to Android 15 devices (`minSdk = 29`, `targetSdk = 35`) via minified R8 release APK (`app/build/outputs/apk/release/`)
 - **Dev OS / shell:** Windows · PowerShell (follow AG Kit `powershell-windows` conventions; avoid bash-only syntax in scripts and docs unless CI runs it)
 <!-- ag-init:rule:project-profile:end -->
 

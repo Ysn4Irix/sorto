@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Sorto" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launch_bg</item>
+    </style>
+    <color name="launch_bg">#0E1513</color>
+</resources>
